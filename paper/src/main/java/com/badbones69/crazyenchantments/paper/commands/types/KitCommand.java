@@ -47,12 +47,6 @@ public class KitCommand {
     @Permission(value = "crazyenchantments.gkitz.reset", def = PermissionDefault.OP)
     @Syntax("/gkitz reset <kit> [player]")
     public void reset(final CommandSender sender, @Suggestion("kits") final String kit, final Player player) {
-        if (!this.crazyManager.isGkitzEnabled()) {
-            Messages.gkit_not_enabled.sendMessage(sender);
-
-            return;
-        }
-
         Optional.ofNullable(this.crazyManager.getGKitFromName(kit)).ifPresentOrElse(gkit -> {
             this.crazyManager.getCEPlayer(player.getUniqueId()).ifPresent(cePlayer -> {
                 cePlayer.removeCoolDown(gkit);
