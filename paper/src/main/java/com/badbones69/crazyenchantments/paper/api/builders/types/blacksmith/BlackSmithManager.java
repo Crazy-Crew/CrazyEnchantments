@@ -5,13 +5,11 @@ import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.economy.Currency;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.ryderbelserion.common.api.enums.Files;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 
 public class BlackSmithManager {
@@ -144,14 +142,14 @@ public class BlackSmithManager {
 
         exitButton = new ItemBuilder()
                 .setMaterial(section.node("Results", "Item", "Type").getString("BARRIER"))
-                .setName(section.node("Results", "None").getString("&c&lNo Results."))
+                .setName(section.node("Results", "None").getString("<red><b>No Results."))
                 .setItemModel(section.node("Results", "Item", "Model", "Namespace").getString(""),
                         section.node("Results", "Item", "Model", "Key").getString(""))
-                .setLore(StringUtils.getStringList(section.node("Results", "Not-Found-Lore")))
+                .lore(StringUtils.getStringList(section.node("Results", "Not-Found-Lore")))
                 .build();
 
-        inventoryName = ColorUtils.color(section.node("GUIName").getString(""));
-        itemCost = section.node("Results", "Found").getString("&c&lCost: &6&l%cost% XP");
+        inventoryName = section.node("GUIName").getString("");
+        itemCost = section.node("Results", "Found").getString("<red><b>Cost: <gold><b>%cost% XP");
         currency = Currency.getCurrency(section.node("Transaction", "Currency").getString("XP_LEVEL"));
 
         bookUpgrade = section.node("Transaction", "Costs", "Book-Upgrade").getInt(5);

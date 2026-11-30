@@ -1,10 +1,13 @@
 package com.badbones69.crazyenchantments.paper.api.enums;
 
+import com.badbones69.crazyenchantments.paper.Methods;
 import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
+import com.ryderbelserion.common.utils.ComponentUtils;
+import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.persistence.PersistentDataContainerView;
@@ -19,14 +22,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public enum Scrolls {
     
     BLACK_SCROLL("Black-Scroll", "BlackScroll", Arrays.asList("b", "black", "blackscroll")),
     WHITE_SCROLL("White-Scroll", "WhiteScroll", Arrays.asList("w", "white", "whitescroll")),
     TRANSMOG_SCROLL("Transmog-Scroll", "TransmogScroll", Arrays.asList("t", "transmog", "transmogscroll"));
-    
-    private static final HashMap<Scrolls, ItemBuilder> itemBuilderScrolls = new HashMap<>();
+
+    private static final FusionPaper fusion = (FusionPaper) FusionProvider.api();
+
+    private static final Map<Scrolls, ItemBuilder> itemBuilderScrolls = new HashMap<>();
     private final String name;
     private final String configName;
     private final List<String> knownNames;
@@ -50,8 +56,8 @@ public enum Scrolls {
             final CommentedConfigurationNode index = section.node(name);
 
             final ItemBuilder builder = new ItemBuilder()
-                    .setName(index.node("Name").getString("&cError getting name for %s".formatted(name)))
-                    .setLore(StringUtils.getStringList(index.node("Item-Lore")))
+                    .setName(index.node("Name").getString("<red>Error getting name for %s".formatted(name)))
+                    .lore(StringUtils.getStringList(index.node("Item-Lore")))
                     .setItemModel(index.node("Model", "Namespace").getString(""), index.node("Model", "Key").getString(""))
                     .setMaterial(index.node("Item").getString("BOOK"))
                     .setGlow(index.node("Glowing").getBoolean(false));
@@ -97,9 +103,7 @@ public enum Scrolls {
     public ItemStack getScroll(final Audience player) {
         final ItemStack item = itemBuilderScrolls.get(this).build(player);
 
-        item.editPersistentDataContainer(container -> {
-            container.set(scroll, PersistentDataType.STRING, this.configName);
-        });
+        item.editPersistentDataContainer(container -> container.set(scroll, PersistentDataType.STRING, this.configName));
 
         return item;
     }
@@ -107,9 +111,7 @@ public enum Scrolls {
     public ItemStack getScroll(final Audience player, final int amount) {
         final ItemStack item = itemBuilderScrolls.get(this).setAmount(amount).build(player);
 
-        item.editPersistentDataContainer(container -> {
-            container.set(scroll, PersistentDataType.STRING, this.configName);
-        });
+        item.editPersistentDataContainer(container -> container.set(scroll, PersistentDataType.STRING, this.configName));
 
         return item;
     }
@@ -117,13 +119,9 @@ public enum Scrolls {
     private static final NamespacedKey whiteScrollProtectionKey = DataKeys.white_scroll_protection.getNamespacedKey();
 
     public static String getWhiteScrollProtectionName() {
-        String protectNamed;
-
         final CommentedConfigurationNode config = Files.CONFIG.getConfiguration();
 
-        protectNamed = ColorUtils.color(config.node("Settings", "WhiteScroll", "ProtectedName").getString("&b&lPROTECTED"));
-
-        return protectNamed;
+        return config.node("Settings", "WhiteScroll", "ProtectedName").getString("<aqua><bold>PROTECTED");
     }
 
     public static boolean hasWhiteScrollProtection(@NotNull final ItemStack item) {
@@ -135,15 +133,21 @@ public enum Scrolls {
     }
 
     public static ItemStack addWhiteScrollProtection(@NotNull final ItemStack item) {
-        final ItemLore itemLore = item.getData(DataComponentTypes.LORE);
+        final String protectionName = getWhiteScrollProtectionName();
 
-        List<Component> lore = new ArrayList<>(itemLore != null ? itemLore.styledLines() : new ArrayList<>());
+        if (protectionName.isEmpty()) {
+            item.editPersistentDataContainer(container -> container.set(whiteScrollProtectionKey, PersistentDataType.BOOLEAN, true));
 
-        lore.add(ColorUtils.legacyTranslateColourCodes(getWhiteScrollProtectionName()));
+            return item;
+        }
+
+        final List<Component> lines = new ArrayList<>(Methods.getLore(item));
+
+        lines.add(fusion.asComponent(protectionName));
 
         item.editPersistentDataContainer(container -> container.set(whiteScrollProtectionKey, PersistentDataType.BOOLEAN, true));
 
-        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+        item.setData(DataComponentTypes.LORE, ItemLore.lore().lines(lines).build());
 
         return item;
     }
@@ -153,15 +157,15 @@ public enum Scrolls {
             item.editPersistentDataContainer(container -> container.remove(whiteScrollProtectionKey));
         }
 
-        final List<Component> lore = item.lore();
+        final List<Component> lines = new ArrayList<>(Methods.getLore(item));
 
-        if (lore == null || lore.isEmpty()) {
+        if (lines.isEmpty()) {
             return item;
         }
 
-        lore.removeIf(loreComponent -> ColorUtils.toPlainText(loreComponent).contains(ColorUtils.stripStringColour(getWhiteScrollProtectionName())));
+        lines.removeIf(component -> ComponentUtils.plain(component).contains(ComponentUtils.plain(fusion.asComponent(getWhiteScrollProtectionName()))));
 
-        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lines).build());
 
         return item;
     }

@@ -102,10 +102,9 @@ public class LostBook {
                 .setMaterial(section.node("Item").getString("BOOK"))
                 .setItemModel(section.node("Model", "Namespace").getString(""), section.node("Model", "Key").getString(""))
                 .setAmount(amount)
-                .setName(section.node("Name").getString("&cError getting LostBook name."))
-                .setLore(StringUtils.getStringList(section.node("Lore")))
-                .setNamePlaceholders(placeholders)
-                .setLorePlaceholders(placeholders)
+                .setName(section.node("Name").getString("<red>Error getting LostBook name."))
+                .lore(StringUtils.getStringList(section.node("Lore")))
+                .setPlaceholders(placeholders)
                 .addKey(DataKeys.lost_book.getNamespacedKey(), category.getName());
     }
 }

@@ -13,12 +13,13 @@ import com.badbones69.crazyenchantments.paper.api.enums.pdc.Enchant;
 import com.badbones69.crazyenchantments.paper.api.objects.CEBook;
 import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
 import com.badbones69.crazyenchantments.paper.api.objects.enchants.EnchantmentType;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.badbones69.crazyenchantments.paper.controllers.settings.ProtectionCrystalSettings;
+import com.ryderbelserion.common.utils.ComponentUtils;
 import com.ryderbelserion.common.utils.RandomUtils;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.persistence.PersistentDataContainerView;
@@ -37,13 +38,14 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
 
 public class ScrollListener implements Listener {
 
     private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
 
     private final CrazyPlatform platform = this.plugin.getPlatform();
+
+    private final FusionPaper fusion = this.platform.getFusion();
 
     private final CrazyItems items = this.platform.getCrazyItems();
 
@@ -165,7 +167,7 @@ public class ScrollListener implements Listener {
     private ItemStack newOrderNewEnchantments(ItemStack item) {
         final CommentedConfigurationNode configuration = Files.CONFIG.getConfiguration();
 
-        final List<Component> lore = item.lore();
+        final List<Component> currentLore = Methods.getLore(item);
 
         final PersistentDataContainerView container = item.getPersistentDataContainer();
 
@@ -186,54 +188,78 @@ public class ScrollListener implements Listener {
         for (final CEnchantment enchantment : this.bookSettings.getRegisteredEnchantments()) {
             if (!data.hasEnchantment(enchantment.getName())) continue;
 
-            enchantments.put(enchantment,ColorUtils.stripStringColour((enchantment.getCustomName() + " " + NumberUtils.toRoman(data.getLevel(enchantment.getName())))).length());
+            final String customName = enchantment.getCustomName();
+            final String level = NumberUtils.toRoman(data.getLevel(enchantment.getName()));
+
+            enchantments.putIfAbsent(enchantment, "%s %s".formatted(customName, level).length());
 
             newEnchantmentOrder.add(enchantment);
         }
 
         orderInts(newEnchantmentOrder, enchantments); // Order Enchantments by length.
 
-        List<Component> enchantLore = newEnchantmentOrder.stream().map(i ->
-                ColorUtils.legacyTranslateColourCodes("%s %s".formatted(i.getCustomName(), NumberUtils.toRoman(data.getLevel(i.getName()))))).collect(Collectors.toList());
-
-        List<Component> normalLore = stripNonNormalLore(lore == null ? new ArrayList<>() : lore, newEnchantmentOrder);
-
-        List<Component> protectionLore = getAllProtectionLore(container);
-
-        List<Component> newLore = new ArrayList<>();
+        final List<Component> lore = new ArrayList<>();
 
         boolean wasEmpty = true;
+
+        final Component empty = Component.empty();
 
         for (String selection : order) {
             switch (selection) {
                 case "CE_Enchantments" -> {
-                    if (addSpaces && !wasEmpty && !enchantLore.isEmpty()) newLore.add(Component.text(""));
+                    final List<Component> index = newEnchantmentOrder.stream().map(enchant -> {
+                       final String customName = enchant.getCustomName();
+                       final String name = enchant.getName();
 
-                    newLore.addAll(enchantLore);
+                       final String level = NumberUtils.toRoman(data.getLevel(name));
 
-                    wasEmpty = enchantLore.isEmpty();
+                       return this.fusion.asComponent("%s %s".formatted(customName, level));
+                    }).toList();
+
+                    final boolean isEmpty = index.isEmpty();
+
+                    if (addSpaces && !wasEmpty && !isEmpty) {
+                        lore.add(empty);
+                    }
+
+                    lore.addAll(index);
+
+                    wasEmpty = isEmpty;
                 }
 
                 case "Protection" -> {
-                    if (addSpaces && !wasEmpty && !protectionLore.isEmpty()) newLore.add(Component.text(""));
+                    final List<Component> index = getAllProtectionLore(container);
 
-                    newLore.addAll(protectionLore);
+                    final boolean isEmpty = index.isEmpty();
 
-                    wasEmpty = protectionLore.isEmpty();
+                    if (addSpaces && !wasEmpty && !isEmpty) {
+                        lore.add(empty);
+                    }
+
+                    lore.addAll(index);
+
+                    wasEmpty = isEmpty;
                 }
 
                 case "Normal_Lore" -> {
-                    if (addSpaces && !wasEmpty && !normalLore.isEmpty()) newLore.add(Component.text(""));
-                    newLore.addAll(normalLore);
+                    final List<Component> index = stripLore(currentLore, newEnchantmentOrder);
 
-                    wasEmpty = normalLore.isEmpty();
+                    final boolean isEmpty = index.isEmpty();
+
+                    if (addSpaces && !wasEmpty && !isEmpty) {
+                        lore.add(empty);
+                    }
+
+                    lore.addAll(index);
+
+                    wasEmpty = isEmpty;
                 }
             }
         }
 
         useSuffix(item, newEnchantmentOrder);
 
-        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(newLore).build());
+        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
 
         return item;
     }
@@ -244,32 +270,26 @@ public class ScrollListener implements Listener {
         final CommentedConfigurationNode configuration = Files.CONFIG.getConfiguration();
 
         if (Scrolls.hasWhiteScrollProtection(container)) {
-            lore.add(ColorUtils.legacyTranslateColourCodes(configuration.node("Settings", "WhiteScroll", "ProtectedName").getString("&b&lPROTECTED")));
+            lore.add(this.fusion.asComponent(configuration.node("Settings", "WhiteScroll", "ProtectedName").getString("<aqua><bold>PROTECTED")));
         }
 
         if (ProtectionCrystalSettings.isProtected(container)) {
-            lore.add(ColorUtils.legacyTranslateColourCodes(configuration.node("Settings", "ProtectionCrystal", "Protected").getString("&6Ancient Protection")));
+            lore.add(this.fusion.asComponent(configuration.node("Settings", "ProtectionCrystal", "Protected").getString("<gold>Ancient Protection")));
         }
 
         return lore;
     }
 
-    private List<Component> stripNonNormalLore(List<Component> lore, List<CEnchantment> enchantments) {
-        // Remove blank lines
-        lore.removeIf(loreComponent -> ColorUtils.toPlainText(loreComponent).replaceAll(" ", "").isEmpty());
+    private List<Component> stripLore(List<Component> lore, List<CEnchantment> enchantments) {
+        final List<Component> safe = new ArrayList<>(lore);
 
-        // Remove CE enchantment lore
-        enchantments.forEach(enchant -> lore.removeIf(loreComponent ->
-                ColorUtils.toPlainText(loreComponent).contains(ColorUtils.stripStringColour(enchant.getCustomName()))
-        ));
+        safe.removeIf(component -> component.replaceText(builder -> builder.match(" ").replacement("")).equals(Component.empty())); //todo() test this
 
-        // Remove white-scroll protection lore
-        lore.removeIf(loreComponent -> ColorUtils.toPlainText(loreComponent).contains(ColorUtils.stripStringColour(Scrolls.getWhiteScrollProtectionName())));
+        enchantments.forEach(enchant -> lore.removeIf(component -> ComponentUtils.plain(component).contains(ComponentUtils.plain(this.fusion.asComponent(enchant.getCustomName())))));
 
-        // Remove Protection-crystal protection lore
-        lore.removeIf(loreComponent -> ColorUtils.toPlainText(loreComponent).contains(
-                ColorUtils.stripStringColour(Files.CONFIG.getConfiguration().node("Settings", "ProtectionCrystal", "Protected").getString("&6Ancient Protection"))
-        ));
+        safe.removeIf(component -> ComponentUtils.plain(component).contains(ComponentUtils.plain(this.fusion.asComponent(Scrolls.getWhiteScrollProtectionName()))));
+
+        lore.removeIf(component -> ComponentUtils.plain(component).contains(ComponentUtils.plain(this.fusion.asComponent(Files.CONFIG.getConfiguration().node("Settings", "ProtectionCrystal", "Protected").getString("<gold>Ancient Protection")))));
 
         return lore;
     }
@@ -278,24 +298,38 @@ public class ScrollListener implements Listener {
         if (this.items.isUseSuffix()) {
             final boolean hasName = item.hasData(DataComponentTypes.ITEM_NAME);
 
-            String newName = hasName ? ColorUtils.toLegacy(item.getData(DataComponentTypes.ITEM_NAME)) :
-                    "&b" + WordUtils.capitalizeFully(item.getType().toString().replace("_", " "));
+            Component name = this.fusion.asComponent("<aqua>%s".formatted(WordUtils.capitalizeFully(item.getType().toString().replace("-", " "))));
 
             if (hasName) {
-                for (int i = 0; i <= 100; i++) {
-                    String suffixWithAmount = this.items.getSuffix().replace("%Amount%", String.valueOf(i)).replace("%amount%", String.valueOf(i));
+                final Component component = item.getData(DataComponentTypes.ITEM_NAME);
 
-                    if (!newName.endsWith(suffixWithAmount)) continue;
+                if (component != null) {
+                    name = component;
+                }
 
-                    newName = newName.substring(0, newName.length() - suffixWithAmount.length());
+                final String asText = ComponentUtils.plain(name);
+
+                for (int count = 0; count < 100; count++) {
+                    final String suffix = this.fusion.replacePlaceholders(this.items.getSuffix(), Map.of(
+                            "%amount%", String.valueOf(count),
+                            "%Amount%", String.valueOf(count)
+                    ));
+
+                    final Component text = this.fusion.asComponent(suffix);
+
+                    if (asText.endsWith(ComponentUtils.plain(text))) {
+                        continue;
+                    }
+
+                    name = name.append(text);
 
                     break;
                 }
             }
 
-            String amount = String.valueOf(this.items.isCountVanillaEnchantments() ? newEnchantmentOrder.size() + item.getEnchantments().size() : newEnchantmentOrder.size());
+            final String amount = String.valueOf(this.items.isCountVanillaEnchantments() ? newEnchantmentOrder.size() + item.getEnchantments().size() : newEnchantmentOrder.size());
 
-            item.setData(DataComponentTypes.ITEM_NAME, ColorUtils.legacyTranslateColourCodes(newName + this.items.getSuffix().replace("%Amount%", amount).replace("%amount%", amount)));
+            item.setData(DataComponentTypes.ITEM_NAME, name.replaceText(builder -> builder.match("%Amount%").match("%amount%").replacement(amount))); //todo() test this
         }
     }
 

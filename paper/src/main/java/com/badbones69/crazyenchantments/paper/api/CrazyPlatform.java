@@ -165,7 +165,7 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
         try {
             final CEOption option = new CEOption(
                     new ItemBuilder().setMaterial(itemNode.node("Item").getString("CHEST")).setName(itemNode.node(namePath).getString(shopOption.getDefaultName()))
-                            .setLore(StringUtils.getStringList(itemNode.node(lorePath), shopOption.getDefaultLore()))
+                            .lore(StringUtils.getStringList(itemNode.node(lorePath), shopOption.getDefaultLore()))
                             .setPlayerName(itemNode.node("Player").getString(""))
                             .setGlow(itemNode.node("Glowing").getBoolean(false)),
                     itemNode.node("Slot").getInt(-1)-1,

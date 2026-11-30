@@ -33,7 +33,7 @@ public class ShopMenu extends InventoryBuilder {
         }
 
         for (Map.Entry<ItemBuilder, Integer> itemBuilders : this.shopManager.getCustomizerItems().entrySet()) {
-            itemBuilders.getKey().setNamePlaceholders(placeholders).setLorePlaceholders(placeholders);
+            itemBuilders.getKey().setPlaceholders(placeholders);
             getInventory().setItem(itemBuilders.getValue(), itemBuilders.getKey().build(player));
         }
 

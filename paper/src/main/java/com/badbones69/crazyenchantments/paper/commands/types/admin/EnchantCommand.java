@@ -47,9 +47,7 @@ public class EnchantCommand extends BaseEnchantCommand {
 
         Optional.ofNullable(this.bookSettings.getEnchantmentFromName(enchantment)).ifPresentOrElse(context -> {
             this.bookSettings.addEnchantment(itemStack, context, level);
-        }, () -> Optional.ofNullable(Methods.getEnchantment(enchantment)).ifPresentOrElse(context -> {
-            itemStack.addUnsafeEnchantment(context, level);
-        }, () -> {
+        }, () -> Optional.ofNullable(Methods.getEnchantment(enchantment)).ifPresentOrElse(context -> itemStack.addUnsafeEnchantment(context, level), () -> {
             placeholders.put("%Enchantment%", enchantment);
 
             Messages.not_an_enchantment.sendMessage(player, placeholders);
@@ -171,8 +169,9 @@ public class EnchantCommand extends BaseEnchantCommand {
 
         Optional.ofNullable(Methods.getFromName(enchantment)).ifPresentOrElse(context -> MenuManager.openInfoMenu(player, context), () ->
                 Optional.ofNullable(this.bookSettings.getEnchantmentFromName(enchantment)).ifPresentOrElse(context -> {
-                    player.sendMessage(context.getInfoName());
-                    context.getInfoDescription().forEach(player::sendMessage);
+                    player.sendRichMessage(context.getInfoName());
+
+                    context.getInfoDescription().forEach(player::sendRichMessage);
                 }, () -> {
                     placeholders.put("%Enchantment%", enchantment);
 

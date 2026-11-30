@@ -230,10 +230,10 @@ public class EnchantmentControl implements Listener {
 
                 final Player player = event.getPlayer();
 
-                if (!enchantment.getInfoName().isEmpty()) player.sendMessage(enchantment.getInfoName());
+                if (!enchantment.getInfoName().isEmpty()) player.sendRichMessage(enchantment.getInfoName());
 
                 for (String descriptionLine : enchantment.getInfoDescription()) {
-                    player.sendMessage(descriptionLine);
+                    player.sendRichMessage(descriptionLine);
                 }
             }
         }

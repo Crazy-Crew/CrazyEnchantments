@@ -88,7 +88,7 @@ public class TinkererManager {
         return new ItemBuilder().setMaterial(id).setName(name).setItemModel(
                 config.node("Settings", "BottleOptions", "Model", "Namespace").getString(""),
                 config.node("Settings", "BottleOptions", "Model", "Key").getString(""))
-                .setLore(lore)
+                .lore(lore)
                 .addKey(DataKeys.experience.getNamespacedKey(), amount)
                 .build(player);
     }

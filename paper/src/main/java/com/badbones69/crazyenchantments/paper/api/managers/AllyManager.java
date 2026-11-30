@@ -4,12 +4,10 @@ import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
 import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.objects.AllyMob;
 import com.badbones69.crazyenchantments.paper.api.objects.AllyMob.AllyType;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.util.ArrayList;
@@ -31,7 +29,7 @@ public class AllyManager {
         final CommentedConfigurationNode section = config.node("Settings", "EnchantmentOptions", "Ally-Mobs");
 
         for (final AllyType type : AllyType.values()) {
-            this.allyTypeNameCache.put(type, ColorUtils.color(section.node(type.getConfigName()).getString(type.getDefaultName())));
+            this.allyTypeNameCache.put(type, section.node(type.getConfigName()).getString(type.getDefaultName()));
         }
     }
     

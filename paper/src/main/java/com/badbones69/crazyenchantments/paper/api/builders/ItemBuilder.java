@@ -1,26 +1,22 @@
 package com.badbones69.crazyenchantments.paper.api.builders;
 
 import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
-import com.badbones69.crazyenchantments.paper.Methods;
 import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
-import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
-import com.badbones69.crazyenchantments.paper.api.enums.pdc.Enchant;
 import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
+import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
@@ -44,30 +40,28 @@ import org.bukkit.potion.PotionType;
 import org.bukkit.profile.PlayerTextures;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.UUID;
-import java.util.logging.Level;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
-import static com.badbones69.crazyenchantments.paper.api.utils.ColorUtils.getColor;
+import static com.badbones69.crazyenchantments.paper.api.utils.DyeUtils.getColor;
 
 public class ItemBuilder {
 
-    private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
-    private final CrazyPlatform platform = this.plugin.getPlatform();
-    private final EnchantmentBookSettings settings = this.platform.getBookSettings();
-    private final Server server = this.plugin.getServer();
-    private final ComponentLogger logger = this.plugin.getComponentLogger();
-    private final FusionPaper fusion = this.platform.getFusion();
+    private static final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
+    private static final CrazyPlatform platform = plugin.getPlatform();
+    private static final EnchantmentBookSettings settings = platform.getBookSettings();
+    private static final Server server = plugin.getServer();
+    private static final FusionPaper fusion = platform.getFusion();
 
-    private final List<Component> itemLore = new ArrayList<>();
-    private Component itemName;
+    private final List<String> itemLore = new ArrayList<>();
+    private String itemName;
 
     // Item Data
     private Material material;
@@ -120,8 +114,7 @@ public class ItemBuilder {
     private Color mapColor;
 
     // Placeholders
-    private Map<String, String> namePlaceholders;
-    private Map<String, String> lorePlaceholders;
+    private final Map<String, String> placeholders;
 
     // Misc
     private ItemStack referenceItem;
@@ -137,8 +130,7 @@ public class ItemBuilder {
      * Create a blank item builder.
      */
     public ItemBuilder() {
-        this.itemName = Component.empty();
-
+        this.itemName = "";
         this.material = Material.STONE;
         this.trimMaterial = null;
         this.trimPattern = null;
@@ -176,8 +168,7 @@ public class ItemBuilder {
         this.isMap = false;
         this.mapColor = Color.RED;
 
-        this.namePlaceholders = new HashMap<>();
-        this.lorePlaceholders = new HashMap<>();
+        this.placeholders = new HashMap<>();
 
         this.itemFlags = new ArrayList<>();
 
@@ -240,8 +231,7 @@ public class ItemBuilder {
         this.isMap = itemBuilder.isMap;
         this.mapColor = itemBuilder.mapColor;
 
-        this.namePlaceholders = new HashMap<>(itemBuilder.namePlaceholders);
-        this.lorePlaceholders = new HashMap<>(itemBuilder.lorePlaceholders);
+        this.placeholders = new HashMap<>(itemBuilder.placeholders);
         this.itemFlags = new ArrayList<>(itemBuilder.itemFlags);
         this.namespaces = itemBuilder.namespaces;
     }
@@ -292,14 +282,7 @@ public class ItemBuilder {
      * Get the name of the item.
      */
     public String getName() {
-        return this.itemName == null ? "" : ColorUtils.toLegacy(this.itemName);
-    }
-
-    /**
-     * Get the lore on the item.
-     */
-    public List<Component> getLore() {
-        return this.itemLore;
+        return this.itemName.isEmpty() ? this.material.getKey().getKey() : this.itemName;
     }
 
     /**
@@ -363,12 +346,8 @@ public class ItemBuilder {
      *
      * @return The name with all the placeholders in it.
      */
-    public final String getUpdatedName(final Audience player) {
-        if (this.itemName.equals(Component.empty())) {
-            return "";
-        }
-
-        return this.fusion.parse(player, ColorUtils.toLegacy(this.itemName), this.namePlaceholders);
+    public final Component getUpdatedName(final Audience player) {
+        return fusion.asComponent(player, this.itemName, this.placeholders);
     }
 
     public ItemStack build() {
@@ -383,14 +362,16 @@ public class ItemBuilder {
     public ItemStack build(final Audience player) {
         final ItemStack item = this.referenceItem != null ? this.referenceItem : new ItemStack(this.material);
 
-        if (item.isEmpty()) return item;
+        if (item.isEmpty()) {
+            return item;
+        }
 
         if (this.isHead) { // Has to go 1st due to it removing all data when finished.
             final ResolvableProfile.Builder builder = ResolvableProfile.resolvableProfile();
 
             if (this.isHash) { // Sauce: https://github.com/deanveloper/SkullCreator
                 if (this.isURL) {
-                    final PlayerProfile profile = this.server.createProfile(UUID.randomUUID(), null);
+                    final PlayerProfile profile = server.createProfile(UUID.randomUUID(), null);
 
                     profile.setProperty(new ProfileProperty("", ""));
 
@@ -399,7 +380,7 @@ public class ItemBuilder {
                     try {
                         textures.setSkin(URI.create(this.player).toURL(), PlayerTextures.SkinModel.CLASSIC);
                     } catch (final MalformedURLException exception) {
-                        this.logger.warn("The url is malformed", exception);
+                        fusion.log(Level.error, "The url is malformed", exception);
                     }
 
                     profile.setTextures(textures);
@@ -420,20 +401,6 @@ public class ItemBuilder {
 
             final ItemMeta itemMeta = item.getItemMeta();
 
-            final List<Component> newLore = getUpdatedLore(player);
-
-            final String name = getUpdatedName(player);
-
-            if (!name.isEmpty()) {
-                itemMeta.displayName(ColorUtils.legacyTranslateColourCodes(name));
-            }
-
-            if (!newLore.isEmpty()) {
-                itemMeta.lore(newLore);
-            }
-
-            if (this.useCustomModelData) itemMeta.setCustomModelData(this.customModelData);
-
             this.itemFlags.forEach(itemMeta::addItemFlags);
 
             item.setItemMeta(itemMeta);
@@ -443,6 +410,22 @@ public class ItemBuilder {
             item.addUnsafeEnchantments(this.enchantments);
 
             addGlow(item);
+
+            final Component component = getUpdatedName(player);
+
+            if (!component.equals(Component.empty())) {
+                item.setData(DataComponentTypes.CUSTOM_NAME, component);
+            }
+
+            final List<Component> lore = getUpdatedLore(player);
+
+            if (!lore.isEmpty()) {
+                item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+            }
+
+            if (this.useCustomModelData) {
+                item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addFloat(this.customModelData).build());
+            }
 
             if (this.itemModel != null) {
                 item.setData(DataComponentTypes.ITEM_MODEL, this.itemModel);
@@ -466,18 +449,6 @@ public class ItemBuilder {
         }
 
         final ItemMeta itemMeta = item.getItemMeta();
-
-        final List<Component> newLore = getUpdatedLore(player);
-
-        final String name = getUpdatedName(player);
-
-        if (!name.isEmpty()) {
-            itemMeta.displayName(ColorUtils.legacyTranslateColourCodes(name));
-        }
-
-        if (!newLore.isEmpty()) {
-            itemMeta.lore(newLore);
-        }
 
         if (itemMeta instanceof Damageable damageable) {
             damageable.setDamage(this.damage);
@@ -511,7 +482,6 @@ public class ItemBuilder {
             shieldMeta.setBlockState(banner);
         }
 
-        if (this.useCustomModelData) itemMeta.setCustomModelData(this.customModelData); //todo() deprecated
         if (this.unbreakable) itemMeta.setUnbreakable(true);
 
         this.itemFlags.forEach(itemMeta::addItemFlags);
@@ -528,6 +498,22 @@ public class ItemBuilder {
             spawnEggMeta.setCustomSpawnedType(this.entityType);
         }
 
+        final Component component = getUpdatedName(player);
+
+        if (!component.equals(Component.empty())) {
+            item.setData(DataComponentTypes.CUSTOM_NAME, component);
+        }
+
+        final List<Component> lore = getUpdatedLore(player);
+
+        if (!lore.isEmpty()) {
+            item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+        }
+
+        if (this.useCustomModelData) {
+            item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addFloat(this.customModelData).build());
+        }
+
         if (this.itemModel != null) {
             item.setData(DataComponentTypes.ITEM_MODEL, this.itemModel);
         }
@@ -536,41 +522,7 @@ public class ItemBuilder {
     }
 
     public void addEnchantments(final ItemStack itemStack, final Map<CEnchantment, Integer> enchantments) {
-        /*if (this.crazyManager != null) {
-            this.crazyManager.addEnchantments(itemStack, enchantments);
-
-            return;
-        }*/
-
-        final Map<CEnchantment, Integer> currentEnchantments = this.settings.getEnchantments(itemStack);
-
-        this.settings.removeEnchantments(itemStack, enchantments.keySet().stream().filter(currentEnchantments::containsKey).toList());
-
-        final String data = itemStack.getPersistentDataContainer().get(DataKeys.enchantments.getNamespacedKey(), PersistentDataType.STRING);
-        final Enchant enchantData = data != null ? Methods.getGson().fromJson(data, Enchant.class) : new Enchant(new HashMap<>());
-
-        List<Component> lore = itemStack.lore();
-
-        if (lore == null) lore = new ArrayList<>();
-
-        for (final Map.Entry<CEnchantment, Integer> entry : enchantments.entrySet()) {
-            final CEnchantment enchantment = entry.getKey();
-            final int level = entry.getValue();
-
-            final String loreString = enchantment.getCustomName() + " " + NumberUtils.convertLevelString(level);
-
-            lore.add(ColorUtils.legacyTranslateColourCodes(loreString));
-
-            for (Map.Entry<CEnchantment, Integer> x : enchantments.entrySet()) {
-                enchantData.addEnchantment(x.getKey().getName(), x.getValue());
-            }
-        }
-
-        itemStack.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
-
-        itemStack.editPersistentDataContainer(container -> {
-            container.set(DataKeys.enchantments.getNamespacedKey(), PersistentDataType.STRING, Methods.getGson().toJson(enchantData));
-        });
+        settings.addEnchantments(itemStack, enchantments);
     }
 
     public ItemBuilder setItemModel(@NotNull final String namespace, @NotNull final String itemModel) {
@@ -597,6 +549,7 @@ public class ItemBuilder {
      */
     public ItemBuilder setMaterial(final Material material) {
         this.material = material;
+
         this.isHead = material == Material.PLAYER_HEAD;
 
         return this;
@@ -700,13 +653,8 @@ public class ItemBuilder {
      * @param itemName The name of the item.
      * @return The ItemBuilder with an updated name.
      */
-    public ItemBuilder setName(final String itemName) {
-        if (itemName != null && !itemName.isEmpty()) this.itemName = ColorUtils.legacyTranslateColourCodes(itemName);
-
-        return this;
-    }
-    public ItemBuilder setName(final Component itemName) {
-        if (itemName != null) this.itemName = itemName;
+    public ItemBuilder setName(@NonNull final String itemName) {
+        this.itemName = itemName;
 
         return this;
     }
@@ -715,8 +663,8 @@ public class ItemBuilder {
      * @param placeholders The placeholders that will be used.
      * @return The ItemBuilder with updated placeholders.
      */
-    public ItemBuilder setNamePlaceholders(final Map<String, String> placeholders) {
-        this.namePlaceholders = placeholders;
+    public ItemBuilder setPlaceholders(final Map<String, String> placeholders) {
+        this.placeholders.putAll(placeholders);
 
         return this;
     }
@@ -728,8 +676,8 @@ public class ItemBuilder {
      * @param argument The argument you wish to replace the placeholder with.
      * @return The ItemBuilder with updated info.
      */
-    public ItemBuilder addNamePlaceholder(final String placeholder, final String argument) {
-        this.namePlaceholders.put(placeholder, argument);
+    public ItemBuilder addPlaceholder(final String placeholder, final String argument) {
+        this.placeholders.put(placeholder, argument);
 
         return this;
     }
@@ -740,71 +688,33 @@ public class ItemBuilder {
      * @param placeholder The placeholder you wish to remove.
      * @return The ItemBuilder with updated info.
      */
-    public ItemBuilder removeNamePlaceholder(final String placeholder) {
-        this.namePlaceholders.remove(placeholder);
+    public ItemBuilder removePlaceholder(final String placeholder) {
+        this.placeholders.remove(placeholder);
 
         return this;
     }
 
     /**
-     * Set the lore of the item in the builder. This will auto force color in all the lores that contains color code. (&a, &c, &7, etc...)
+     * Set the lore of the item in the builder.
      *
      * @param lore The lore of the item in the builder.
      * @return The ItemBuilder with updated info.
      */
-    public ItemBuilder setLore(final List<String> lore) {
-        return lore(lore.stream().map(ColorUtils::legacyTranslateColourCodes).collect(Collectors.toList()));
-    }
-
-    /**
-     * Set the lore of the item in the builder. This will auto force color in all the lores that contains color code. (&a, &c, &7, etc...)
-     *
-     * @param lore The lore of the item in the builder.
-     * @return The ItemBuilder with updated info.
-     */
-    public ItemBuilder lore(final List<Component> lore) {
-        if (lore != null) {
-            this.itemLore.clear();
-
-            this.itemLore.addAll(lore);
-        }
+    public ItemBuilder lore(final List<String> lore) {
+        this.itemLore.clear();
+        this.itemLore.addAll(lore);
 
         return this;
     }
 
     /**
-     * Add a line to the current lore of the item. This will auto force color in the lore that contains color code. (&a, &c, &7, etc...)
+     * Add a line to the current lore of the item.
      *
      * @param lore The new line you wish to add.
      * @return The ItemBuilder with updated info.
      */
     public ItemBuilder addLore(final String lore) {
-        if (lore != null) this.itemLore.add(ColorUtils.legacyTranslateColourCodes(lore));
-
-        return this;
-    }
-
-    /**
-     * Set the placeholders that are in the lore of the item.
-     *
-     * @param placeholders The placeholders that you wish to use.
-     * @return The ItemBuilder with updated info.
-     */
-    public ItemBuilder setLorePlaceholders(final Map<String, String> placeholders) {
-        this.lorePlaceholders = placeholders;
-
-        return this;
-    }
-
-    /**
-     * Add a placeholder to the lore of the item.
-     *
-     * @param placeholder The placeholder you wish to replace.
-     * @param argument The argument that will replace the placeholder.
-     * @return The ItemBuilder with updated info.
-     */
-    public ItemBuilder addLorePlaceholder(final String placeholder, final String argument) {
-        this.lorePlaceholders.put(placeholder, argument);
+        this.itemLore.add(lore);
 
         return this;
     }
@@ -817,31 +727,17 @@ public class ItemBuilder {
     public List<Component> getUpdatedLore(final Audience player) {
         final List<Component> lore = new ArrayList<>();
 
-        if (this.itemLore.isEmpty()) return lore;
-
-        for (final Component line : this.itemLore) {
-            if (line.equals(Component.empty())) { // skip parsing
-                lore.add(line);
+        for (final String line : this.itemLore) {
+            if (line.isBlank()) {
+                lore.add(Component.text(line));
 
                 continue;
             }
 
-            lore.add(ColorUtils.legacyTranslateColourCodes(this.fusion.parse(player, ColorUtils.toLegacy(line), this.lorePlaceholders)));
+            lore.add(fusion.asComponent(player, line, this.placeholders));
         }
 
         return lore;
-    }
-
-    /**
-     * Remove a placeholder from the lore.
-     *
-     * @param placeholder The placeholder you wish to remove.
-     * @return The ItemBuilder with updated info.
-     */
-    public ItemBuilder removeLorePlaceholder(final String placeholder) {
-        this.lorePlaceholders.remove(placeholder);
-
-        return this;
     }
 
     /**
@@ -1079,10 +975,10 @@ public class ItemBuilder {
      * Converts a string to an ItemBuilder with a placeholder for errors.
      *
      * @param itemString The String you wish to convert.
-     * @param placeHolder The placeholder to use if there is an error.
+     * @param placeholder The placeholder to use if there is an error.
      * @return The String as an ItemBuilder.
      */
-    public static ItemBuilder convertString(String itemString, final boolean splitSpace, final String placeHolder) {
+    public static ItemBuilder convertString(String itemString, final boolean splitSpace, final String placeholder) {
         final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
 
         ItemBuilder itemBuilder = new ItemBuilder();
@@ -1116,7 +1012,7 @@ public class ItemBuilder {
                             itemBuilder.setDamage(0);
                         }
                     }
-                    case "lore" -> itemBuilder.setLore(List.of(value.split(",")));
+                    case "lore" -> itemBuilder.lore(List.of(value.split(",")));
                     case "player" -> itemBuilder.setPlayerName(value);
                     case "unbreakable-item" -> {
                         if (value.isEmpty() || value.equalsIgnoreCase("true")) itemBuilder.setUnbreakable(true);
@@ -1165,19 +1061,19 @@ public class ItemBuilder {
                 }
             }
         } catch (final Exception exception) {
-            itemBuilder.setMaterial(Material.RED_TERRACOTTA).setName("&c&lERROR")
-                    .lore(Arrays.asList(Component.text("There was an error", NamedTextColor.RED),
-                            Component.text("For : " + (placeHolder != null ? placeHolder : ""), NamedTextColor.RED)));
+            itemBuilder.setMaterial(Material.RED_TERRACOTTA).setName("<red><bold>ERROR")
+                    .lore(List.of(
+                            "<red>There was an error with placeholder {error}"
+                    )).addPlaceholder("{error}", placeholder);
 
-            plugin.getLogger().log(Level.WARNING, "There is an error with " + placeHolder, exception);
+            fusion.log(Level.error, "There was an error with %s", placeholder, exception);
         }
 
         return itemBuilder;
     }
 
     private static int getRandom(int min, int max) {
-        Random random = new Random();
-        return min + random.nextInt(++max - min);
+        return min + ThreadLocalRandom.current().nextInt(++max - min);
     }
 
     /**
@@ -1206,9 +1102,9 @@ public class ItemBuilder {
      *
      * @param item The item to add glow to.
      */
-    private void addGlow(ItemStack item) {
+    private void addGlow(final ItemStack item) {
         if (item != null && this.glowing) {
-            item.editMeta(itemMeta -> itemMeta.setEnchantmentGlintOverride(true));
+            item.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
         }
     }
 

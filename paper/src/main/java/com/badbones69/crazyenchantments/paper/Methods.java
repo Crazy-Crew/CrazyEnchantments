@@ -7,14 +7,17 @@ import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.ryderbelserion.common.api.enums.messages.Messages;
 import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.objects.enchants.EnchantmentType;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.EventUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
 import com.badbones69.crazyenchantments.paper.support.SupportUtils;
 import com.google.gson.Gson;
+import com.ryderbelserion.common.utils.ComponentUtils;
 import com.ryderbelserion.common.utils.RandomUtils;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemLore;
+import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
@@ -41,6 +44,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -56,6 +60,8 @@ public class Methods {
 
     private static final CrazyPlatform platform = plugin.getPlatform();
 
+    private static final FusionPaper fusion = platform.getFusion();
+
     private static final SupportUtils support = platform.getSupport();
 
     public static EnchantmentType getFromName(String name) {
@@ -64,6 +70,34 @@ public class Methods {
         }
 
         return null;
+    }
+
+    public static List<Component> getLore(final ItemStack itemStack) {
+        final List<Component> lines = new ArrayList<>();
+
+        if (itemStack.hasData(DataComponentTypes.LORE)) {
+            final ItemLore lore = itemStack.getData(DataComponentTypes.LORE);
+
+            if (lore != null) {
+                lines.addAll(lore.lines());
+            }
+        }
+
+        return lines;
+    }
+
+    public static Component getName(final ItemStack itemStack) {
+        Component component = Component.empty();
+
+        if (itemStack.hasData(DataComponentTypes.ITEM_NAME)) {
+            final Component index = itemStack.getData(DataComponentTypes.ITEM_NAME);
+
+            if (index != null) {
+                component = index;
+            }
+        }
+
+        return component;
     }
 
     public static int getRandomNumber(String range) {
@@ -170,23 +204,23 @@ public class Methods {
     }
 
     @NotNull
-    public static ItemStack addLore(@NotNull ItemStack item, String loreString) {
-        List<net.kyori.adventure.text.Component> lore = item.lore();
-        
-        if (lore == null) lore = new ArrayList<>();
+    public static ItemStack addLore(@NotNull ItemStack item, final String line) {
+        final List<Component> lines = getLore(item);
 
-        lore.add(ColorUtils.legacyTranslateColourCodes(loreString));
+        lines.add(fusion.asComponent(line));
 
-        item.lore(lore);
+        item.setData(DataComponentTypes.LORE, ItemLore.lore().lines(lines).build());
 
         return item;
     }
 
     public static boolean hasArgument(@NotNull String arg, @NotNull List<String> message) {
-        for (String line : message) {
-            line = ColorUtils.color(line).toLowerCase();
+        for (final String line : message) {
+            final String text = ComponentUtils.plain(fusion.asComponent(line));
 
-            if (line.contains(arg.toLowerCase())) return true;
+            if (text.contains(arg.toLowerCase(Locale.ROOT))) {
+                return true;
+            }
         }
 
         return false;

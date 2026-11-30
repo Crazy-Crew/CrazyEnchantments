@@ -48,7 +48,7 @@ public class CrazyEnchantments extends JavaPlugin {
     }
 
     private final PluginManager pluginManager = getServer().getPluginManager();
-    private final BossBarController bossBarController = new BossBarController(this);
+    private BossBarController bossBarController;
 
     private ArmorEnchantments armorEnchantments;
     private CrazyPlatform platform;
@@ -58,6 +58,8 @@ public class CrazyEnchantments extends JavaPlugin {
     public void onEnable() {
         this.platform = new CrazyPlatform(new FusionPaper(this), getDataPath());
         this.platform.init();
+
+        this.bossBarController = new BossBarController(this);
 
         this.crazyManager = new CrazyManager();
         this.crazyManager.load();

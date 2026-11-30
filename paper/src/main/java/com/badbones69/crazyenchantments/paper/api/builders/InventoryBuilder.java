@@ -5,17 +5,17 @@ import com.badbones69.crazyenchantments.paper.api.CrazyManager;
 import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.objects.enchants.EnchantmentType;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.ryderbelserion.fusion.paper.FusionPaper;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.InventoryView;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
-@SuppressWarnings("ALL")
 public abstract class InventoryBuilder implements InventoryHolder {
 
     protected final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
@@ -32,34 +32,40 @@ public abstract class InventoryBuilder implements InventoryHolder {
 
     private final Inventory inventory;
     private final Player player;
-    private String title;
     private int size;
     private int page;
 
     private EnchantmentType enchantmentType;
-
-    private GKitz kit;
+    private final GKitz kit;
 
     public InventoryBuilder(Player player, int size, String title) {
-        this.title = title;
         this.size = size;
 
         this.player = player;
 
         this.kit = null;
 
-        this.inventory = this.plugin.getServer().createInventory(this, this.size, ColorUtils.legacyTranslateColourCodes(title));
+        this.inventory = this.server.createInventory(this, this.size, this.fusion.asComponent(player, title));
     }
 
     public InventoryBuilder(Player player, int size, String title, GKitz kit) {
-        this.title = title;
         this.size = size;
 
         this.player = player;
 
         this.kit = kit;
 
-        this.inventory = this.plugin.getServer().createInventory(this, this.size, ColorUtils.legacyTranslateColourCodes(title));
+        this.inventory = this.server.createInventory(this, this.size, this.fusion.asComponent(player, title));
+    }
+
+    public InventoryBuilder(Player player, int size, Component title, GKitz kit) {
+        this.size = size;
+
+        this.player = player;
+
+        this.kit = kit;
+
+        this.inventory = this.server.createInventory(this, this.size, title);
     }
 
     public abstract InventoryBuilder build();
@@ -94,14 +100,6 @@ public abstract class InventoryBuilder implements InventoryHolder {
         return this.page;
     }
 
-    public void title(String title) {
-        this.title = title;
-    }
-
-    public boolean contains(String message) {
-        return this.title.contains(message);
-    }
-
     public Player getPlayer() {
         return this.player;
     }
@@ -111,8 +109,7 @@ public abstract class InventoryBuilder implements InventoryHolder {
     }
 
     @Override
-    @NotNull
-    public Inventory getInventory() {
+    public @NonNull Inventory getInventory() {
         return this.inventory;
     }
 }

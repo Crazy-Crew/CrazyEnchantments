@@ -40,7 +40,7 @@ public class KitCommand {
                 .node("Settings", "GUI-Size")
                 .getInt(27), gkitz
                 .node("Settings", "Inventory-Name")
-                .getString("&8List of all GKitz")).build().getInventory());
+                .getString("<dark_gray>List of all GKitz")).build().getInventory());
     }
 
     @Command("reset")

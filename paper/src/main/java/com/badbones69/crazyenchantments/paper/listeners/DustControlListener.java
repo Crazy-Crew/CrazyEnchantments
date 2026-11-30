@@ -4,6 +4,7 @@ import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
 import com.badbones69.crazyenchantments.paper.Methods;
 import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.enums.Dust;
+import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.ryderbelserion.common.api.enums.messages.Messages;
 import com.ryderbelserion.common.api.enums.Files;
@@ -11,16 +12,14 @@ import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DustData;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.EnchantedBook;
 import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.google.gson.Gson;
 import com.ryderbelserion.common.utils.RandomUtils;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -34,7 +33,9 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class DustControlListener implements Listener {
@@ -43,27 +44,36 @@ public class DustControlListener implements Listener {
 
     private final CrazyPlatform platform = this.plugin.getPlatform();
 
+    private final FusionPaper fusion = this.platform.getFusion();
+
     private final EnchantmentBookSettings bookSettings = this.platform.getBookSettings();
 
     private void setBookLore(ItemStack item, int percent, String rate, CEnchantment enchantment, EnchantedBook data) {
-        final List<Component> lore = new ArrayList<>();
-
         if (rate.equalsIgnoreCase("Success")) {
             data.setSuccessChance(percent);
         } else {
             data.setDestroyChance(percent);
         }
 
-        for (final String line : StringUtils.getStringList(Files.CONFIG.getConfiguration().node("Settings", "EnchantmentBookLore"))) {
-            if (line.toLowerCase().contains("%description%")) {
-                enchantment.getInfoDescription().forEach(lines -> lore.add(ColorUtils.legacyTranslateColourCodes(lines)));
+        final List<Component> lore = new ArrayList<>(Methods.getLore(item));
 
+        final List<String> description = enchantment.getInfoDescription();
+
+        final Map<String, String> placeholders = new HashMap<>();
+
+        placeholders.putIfAbsent("%success_rate%", String.valueOf(data.getSuccessChance()));
+        placeholders.putIfAbsent("%destroy_rate%", String.valueOf(data.getDestroyChance()));
+
+        for (final String line : StringUtils.getStringList(Files.CONFIG.getConfiguration().node("Settings", "EnchantmentBookLore"))) {
+            if (line.isEmpty()) {
                 continue;
             }
 
-            TextComponent lineToAdd = ColorUtils.legacyTranslateColourCodes(line.replaceAll("(%Success_Rate%|%success_rate%)", String.valueOf(data.getSuccessChance())).replaceAll("(%Destroy_Rate%|%destroy_rate%)", String.valueOf(data.getDestroyChance())));
-
-            lore.add(lineToAdd);
+            if (line.toLowerCase().contains("%description%")) {
+                lore.addAll(description.stream().map(id -> this.fusion.asComponent(id, placeholders)).toList());
+            } else {
+                lore.add(this.fusion.asComponent(line, placeholders));
+            }
         }
 
         item.editPersistentDataContainer(container -> container.set(DataKeys.stored_enchantments.getNamespacedKey(), PersistentDataType.STRING, Methods.getGson().toJson(data)));
@@ -216,11 +226,7 @@ public class DustControlListener implements Listener {
             final CommentedConfigurationNode config = Files.CONFIG.getConfiguration();
 
             if (config.node("Settings", "Dust", "MysteryDust", "Firework", "Toggle").getBoolean(true)) {
-                final List<Color> colors = new ArrayList<>();
-
-                ColorUtils.color(colors, config.node("Settings", "Dust", "MysteryDust", "Firework", "Colors").getString("Black, Gray, Lime"));
-
-                Methods.fireWork(player.getLocation().add(0, 1, 0), colors);
+                Methods.fireWork(player.getLocation().add(0, 1, 0), DyeUtils.color(config.node("Settings", "Dust", "MysteryDust", "Firework", "Colors").getString("Black, Gray, Lime")));
             }
         }
 

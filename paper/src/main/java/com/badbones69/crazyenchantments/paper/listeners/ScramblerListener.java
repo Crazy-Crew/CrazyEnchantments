@@ -4,9 +4,9 @@ import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
 import com.badbones69.crazyenchantments.paper.Methods;
 import com.badbones69.crazyenchantments.paper.api.CrazyItems;
 import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
+import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.ryderbelserion.common.api.enums.messages.Messages;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -150,7 +150,7 @@ public class ScramblerListener implements Listener {
         final ItemStack newBook = this.bookSettings.getNewScrambledBook(player, book);
 
         if (newBook != null) {
-            newBook.setType(ColorUtils.getRandomPaneColor().getMaterial());
+            newBook.setType(DyeUtils.getRandomPaneColor().getMaterial());
             inv.setItem(9, newBook);
         }
 
