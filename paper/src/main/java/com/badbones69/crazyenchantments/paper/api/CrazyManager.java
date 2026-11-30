@@ -902,15 +902,15 @@ public class CrazyManager {
 
             for (String option : itemString.split(", ")) {
                 try {
-                    Enchantment enchantment = Methods.getEnchantment(option.split(":")[0]);
+                    Optional<Enchantment> enchantment = Methods.getEnchantment(option.split(":")[0]);
                     CEnchantment cEnchantment = this.bookSettings.getEnchantmentFromName(option.split(":")[0]);
                     String level = option.split(":")[1];
 
-                    if (enchantment != null) {
+                    if (enchantment.isPresent()) {
                         if (level.contains("-")) {
                             customEnchantments.add("<gray>" + option.split(":")[0] + " " + level);
                         } else {
-                            enchantments.put(enchantment, Integer.parseInt(level));
+                            enchantments.put(enchantment.get(), Integer.parseInt(level));
                         }
                     } else if (cEnchantment != null) {
                         customEnchantments.add(cEnchantment.getCustomName() + " " + level);

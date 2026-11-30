@@ -47,7 +47,7 @@ public class EnchantCommand extends BaseEnchantCommand {
 
         Optional.ofNullable(this.bookSettings.getEnchantmentFromName(enchantment)).ifPresentOrElse(context -> {
             this.bookSettings.addEnchantment(itemStack, context, level);
-        }, () -> Optional.ofNullable(Methods.getEnchantment(enchantment)).ifPresentOrElse(context -> itemStack.addUnsafeEnchantment(context, level), () -> {
+        }, () -> Methods.getEnchantment(enchantment).ifPresentOrElse(context -> itemStack.addUnsafeEnchantment(context, level), () -> {
             placeholders.put("%Enchantment%", enchantment);
 
             Messages.not_an_enchantment.sendMessage(player, placeholders);
@@ -159,7 +159,7 @@ public class EnchantCommand extends BaseEnchantCommand {
     @Permission(value = "crazyenchantments.info", def = PermissionDefault.OP)
     @Syntax("/crazyenchantments info <enchantment>")
     public void info(final Player player, @dev.triumphteam.cmd.core.annotations.Optional @Suggestion("enchantments_info") final String enchantment) {
-        if (enchantment.isBlank()) {
+        if (enchantment == null || enchantment.isBlank()) {
             MenuManager.openInfoMenu(player);
 
             return;
@@ -203,7 +203,7 @@ public class EnchantCommand extends BaseEnchantCommand {
 
                 Messages.removed_enchantment.sendMessage(player, placeholders);
             }
-        }, () -> Optional.ofNullable(Methods.getEnchantment(enchantment)).ifPresentOrElse(itemStack::removeEnchantment, () -> {
+        }, () -> Methods.getEnchantment(enchantment).ifPresentOrElse(itemStack::removeEnchantment, () -> {
             placeholders.put("%Enchantment%", enchantment);
 
             Messages.doesnt_have_enchantment.sendMessage(player, placeholders);

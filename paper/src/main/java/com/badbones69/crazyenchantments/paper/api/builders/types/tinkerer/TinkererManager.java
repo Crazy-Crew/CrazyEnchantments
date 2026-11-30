@@ -12,6 +12,8 @@ import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemEnchantments;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import net.kyori.adventure.audience.Audience;
 import org.bukkit.Sound;
@@ -104,7 +106,7 @@ public class TinkererManager {
         if (!ceEnchants.isEmpty()) { // CrazyEnchantments
             for (Map.Entry<CEnchantment, Integer> enchantment : ceEnchants.entrySet()) {
                 final String keyName = enchantment.getKey().getName();
-                final String[] values = crazySection.node(keyName, "Items").getString("0").replaceAll(" ", "").split(",");
+                final String[] values = crazySection.node(keyName, "Items").getString("0").replace(" ", "").split(",");
 
                 int baseAmount = Integer.parseInt(values[0]);
                 int multiplier = values.length < 2 ? 0 : Integer.parseInt(values[1]);
@@ -114,16 +116,18 @@ public class TinkererManager {
             }
         }
 
-        //todo() test data component usage here
-        if (item.hasItemMeta() && item.getItemMeta().hasEnchants()) { // Vanilla Enchantments
-            for (Map.Entry<Enchantment, Integer> enchantment : item.getEnchantments().entrySet()) {
-                final String keyName = convertToLegacy(enchantment.getKey().getKey().value()).toUpperCase();
-                final String[] values = vanillaSection.node(keyName).getString("0").replaceAll(" ", "").split(",");
+        if (item.hasData(DataComponentTypes.ENCHANTMENTS)) {
+            final ItemEnchantments enchantments = item.getData(DataComponentTypes.ENCHANTMENTS);
 
-                int baseAmount = Integer.parseInt(values[0]); // TODO add converter to convert legacy to new enchant names.
-                int multiplier = values.length < 2 ? 0 : Integer.parseInt(values[1]);
-                int enchantmentLevel = enchantment.getValue();
-                total += baseAmount + enchantmentLevel * multiplier;
+            if (enchantments != null) {
+                for (Map.Entry<Enchantment, Integer> enchantment : enchantments.enchantments().entrySet()) {
+                    final String[] values = vanillaSection.node(enchantment.getKey().getKey().value()).getString("0").replace(" ", "").split(",");
+
+                    int baseAmount = Integer.parseInt(convertLegacy(values[0]));
+                    int multiplier = values.length < 2 ? 0 : Integer.parseInt(values[1]);
+                    int enchantmentLevel = enchantment.getValue();
+                    total += baseAmount + enchantmentLevel * multiplier;
+                }
             }
         }
 
@@ -158,38 +162,6 @@ public class TinkererManager {
             case "luck" -> "luck_of_the_sea";
             default -> from;
         };
-
-    }
-
-    private static String convertToLegacy(String from) { // Stolen inverse of the above method. -TDL
-        if (from == null) {
-            return null;
-        }
-
-        return switch (from.toLowerCase()) {
-            case "protection" -> "protection_environmental";
-            case "fire_protection" -> "protection_fire";
-            case  "feather_falling" -> "protection_fall";
-            case  "blast_protection" -> "protection_explosions";
-            case  "projectile_protection" -> "protection_projectile";
-            case  "respiration" -> "oxygen";
-            case  "aqua_affinity" -> "water_worker";
-            case  "sharpness" -> "damage_all";
-            case  "smite" -> "damage_undead";
-            case  "bane_of_arthropods" -> "damage_arthropods";
-            case  "looting" -> "loot_bonus_mobs";
-            case  "sweeping" -> "sweeping_edge";
-            case  "efficiency" -> "dig_speed";
-            case  "unbreaking" -> "durability";
-            case  "fortune" -> "loot_bonus_blocks";
-            case  "power" -> "arrow_damage";
-            case  "punch" -> "arrow_knockback";
-            case  "flame" -> "arrow_fire";
-            case  "infinity" -> "arrow_infinite";
-            case  "luck_of_the_sea" -> "luck";
-            default -> from;
-        };
-
     }
 
     public static int getMaxDustLevelFromBook(CEBook book, CommentedConfigurationNode config) {

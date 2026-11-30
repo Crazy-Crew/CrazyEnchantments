@@ -18,6 +18,7 @@ import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBo
 import com.badbones69.crazyenchantments.paper.controllers.settings.ProtectionCrystalSettings;
 import com.ryderbelserion.common.utils.ComponentUtils;
 import com.ryderbelserion.common.utils.RandomUtils;
+import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -228,7 +229,7 @@ public class ScrollListener implements Listener {
                 }
 
                 case "Protection" -> {
-                    final List<Component> index = getAllProtectionLore(container);
+                    final List<Component> index = getAllProtectionLore(currentLore, container);
 
                     final boolean isEmpty = index.isEmpty();
 
@@ -264,17 +265,29 @@ public class ScrollListener implements Listener {
         return item;
     }
 
-    private List<Component> getAllProtectionLore(@NotNull PersistentDataContainerView container) {
+    private List<Component> getAllProtectionLore(final List<Component> currentLore, @NotNull PersistentDataContainerView container) {
         List<Component> lore = new ArrayList<>();
 
         final CommentedConfigurationNode configuration = Files.CONFIG.getConfiguration();
 
         if (Scrolls.hasWhiteScrollProtection(container)) {
-            lore.add(this.fusion.asComponent(configuration.node("Settings", "WhiteScroll", "ProtectedName").getString("<aqua><bold>PROTECTED")));
+            final Component component = this.fusion.asComponent(configuration.node("Settings", "WhiteScroll", "ProtectedName").getString("<aqua><bold>PROTECTED"));
+
+            if (currentLore.stream().anyMatch(index -> ComponentUtils.plain(component).equalsIgnoreCase(ComponentUtils.plain(index)))) {
+                return lore;
+            }
+
+            lore.add(component);
         }
 
         if (ProtectionCrystalSettings.isProtected(container)) {
-            lore.add(this.fusion.asComponent(configuration.node("Settings", "ProtectionCrystal", "Protected").getString("<gold>Ancient Protection")));
+            final Component component = this.fusion.asComponent(configuration.node("Settings", "ProtectionCrystal", "Protected").getString("<gold>Ancient Protection"));
+
+            if (currentLore.stream().anyMatch(index -> ComponentUtils.plain(component).equalsIgnoreCase(ComponentUtils.plain(index)))) {
+                return lore;
+            }
+
+            lore.add(component);
         }
 
         return lore;
@@ -298,9 +311,9 @@ public class ScrollListener implements Listener {
         if (this.items.isUseSuffix()) {
             final boolean hasName = item.hasData(DataComponentTypes.ITEM_NAME);
 
-            Component name = this.fusion.asComponent("<aqua>%s".formatted(WordUtils.capitalizeFully(item.getType().toString().replace("-", " "))));
+            Component name = this.fusion.asComponent("<aqua>%s".formatted(item.getType().toString().replace("-", " ")));
 
-            if (hasName) {
+            if (hasName) { //todo() known bug with transmog scroll constantly adding a number to it.
                 final Component component = item.getData(DataComponentTypes.ITEM_NAME);
 
                 if (component != null) {

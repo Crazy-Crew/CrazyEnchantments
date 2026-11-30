@@ -15,6 +15,7 @@ import com.ryderbelserion.common.utils.ComponentUtils;
 import com.ryderbelserion.common.utils.RandomUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
+import com.ryderbelserion.fusion.paper.utils.ItemUtils;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import net.kyori.adventure.text.Component;
@@ -46,6 +47,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -301,18 +303,8 @@ public class Methods {
         container.set(DataKeys.no_firework_damage.getNamespacedKey(), PersistentDataType.BOOLEAN, true);
     }
 
-    public static Enchantment getEnchantment(@NotNull String enchantmentName) {
-        try {
-            // HashMap<String, String> enchantments = getEnchantments();
-            enchantmentName = enchantmentName.replaceAll("-|_| ", "");
-
-            for (Enchantment enchantment : Enchantment.values()) {
-                // MC 1.13+ has the correct names.
-                if (enchantment.getKey().getKey().replaceAll("-|_| ", "").equalsIgnoreCase(enchantmentName)) return enchantment;
-            }
-        } catch (Exception ignore) {}
-
-        return null;
+    public static Optional<Enchantment> getEnchantment(@NotNull String enchantmentName) {
+        return ItemUtils.getEnchantment(enchantmentName);
     }
 
     public static int getMaxDurability(@NotNull ItemStack item) {
