@@ -365,7 +365,7 @@ Settings:
       - '<gray>This scroll allows you to organize'
       - '<gray>your enchantments and tell you how many'
       - '<gray>enchantments you currently have on the item.'
-    Amount-of-Enchantments: ' <gray>[<gold><u>%amount%<gray>]' #The suffix that will be added at the end of the item's name.
+    Amount-of-Enchantments: ' <gray>[</gray><gold><u>%amount%</u></gold><gray>]</gray>' #The suffix that will be added at the end of the item's name.
     Amount-Toggle: true #If the amount is added to the suffix of the item's name.
     Count-Vanilla-Enchantments: true #If it counts the vanilla enchantments in the amount.
     Lore-Order: #The order in which you want the lore sections to be applied to the item when using the transmog scroll.

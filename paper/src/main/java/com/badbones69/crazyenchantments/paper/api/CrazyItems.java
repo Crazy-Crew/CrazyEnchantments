@@ -54,7 +54,7 @@ public class CrazyItems {
     private int blackScrollChance;
 
     public void loadScrollControl(final CommentedConfigurationNode config) {
-        this.suffix = config.node("Settings", "TransmogScroll", "Amount-of-Enchantments").getString(" <gray>[<gold><u>%amount%<gray>]");
+        this.suffix = config.node("Settings", "TransmogScroll", "Amount-of-Enchantments").getString(" <gray>[</gray><gold><u>%amount%</u></gold><gray>]</gray>");
         this.countVanillaEnchantments = config.node("Settings", "TransmogScroll", "Count-Vanilla-Enchantments").getBoolean(true);
         this.useSuffix = config.node("Settings", "TransmogScroll", "Amount-Toggle").getBoolean(true);
         this.blackScrollChance = config.node("Settings", "BlackScroll", "Chance").getInt(75);
