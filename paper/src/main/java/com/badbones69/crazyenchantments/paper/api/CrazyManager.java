@@ -79,7 +79,7 @@ public class CrazyManager {
 
     // Arrays.
     private final Map<Dust, ItemBuilder> dusts = new HashMap<>();
-    private final List<GKitz> gkitz = new ArrayList<>();
+    private final Map<String, GKitz> gkitz = new HashMap<>();
     private final Map<UUID, CEPlayer> players = new HashMap<>();
     private final List<Material> blockList = new ArrayList<>();
     private final Map<Material, Double> headMap = new HashMap<>();
@@ -303,7 +303,7 @@ public class CrazyManager {
 
                     itemStacks.addAll(getInfoGKit(StringUtils.getStringList(child.node("Fake-Items"))));
 
-                    this.gkitz.add(new GKitz(
+                    this.gkitz.put(id.toString(), new GKitz(
                             id.toString(),
                             displaySlot,
                             time,
@@ -386,7 +386,7 @@ public class CrazyManager {
         final UUID uuid = player.getUniqueId();
         final String asString = uuid.toString();
 
-        List<GkitCoolDown> cooldowns = new ArrayList<>();
+        final Map<String, GkitCoolDown> cooldowns = new HashMap<>();
 
         final CommentedConfigurationNode section = data.node(asString, "GKitz");
 
@@ -405,7 +405,7 @@ public class CrazyManager {
 
             calendar.setTimeInMillis(type.getLong());
 
-            cooldowns.add(new GkitCoolDown(kit, calendar));
+            cooldowns.put(kitName.toLowerCase(), new GkitCoolDown(kit, calendar));
         }
 
         addCEPlayer(uuid, new CEPlayer(player.getName(), uuid, cooldowns));
@@ -491,11 +491,7 @@ public class CrazyManager {
      * @return The kit as a GKitz object.
      */
     public GKitz getGKitFromName(String kitName) {
-        for (GKitz kit : getGKitz()) {
-            if (kit.getName().equalsIgnoreCase(kitName)) return kit;
-        }
-
-        return null;
+        return this.gkitz.getOrDefault(kitName, null);
     }
 
     /**
@@ -503,7 +499,7 @@ public class CrazyManager {
      * @return All the loaded gkitz.
      */
     public List<GKitz> getGKitz() {
-        return this.gkitz;
+        return this.gkitz.values().stream().toList();
     }
 
     /**
