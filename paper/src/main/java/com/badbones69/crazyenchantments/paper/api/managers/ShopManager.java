@@ -8,7 +8,7 @@ import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.objects.Category;
 import com.badbones69.crazyenchantments.paper.api.objects.LostBook;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
+import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import org.spongepowered.configurate.CommentedConfigurationNode;
@@ -38,7 +38,7 @@ public class ShopManager {
 
         final CommentedConfigurationNode config = Files.CONFIG.getConfiguration();
 
-        this.inventoryName = ColorUtils.color(config.node("Settings", "InvName").getString("&4&l&nCrazy Enchanter"));
+        this.inventoryName = config.node("Settings", "InvName").getString("<dark_red><b><u>Crazy Enchanter");
         this.inventorySize = config.node("Settings", "GUISize").getInt(54);
         this.enchantmentTableShop = config.node("Settings", "EnchantmentOptions", "Right-Click-Enchantment-Table").getBoolean(false);
 

@@ -31,7 +31,7 @@ public class BaseMenu extends InventoryBuilder {
 
             for (CEnchantment enchantment : enchantments) {
                 if (enchantment.isActivated()) {
-                    getInventory().addItem(book.setName(enchantment.getInfoName()).setLore(enchantment.getInfoDescription()).build(player));
+                    getInventory().addItem(book.setName(enchantment.getInfoName()).lore(enchantment.getInfoDescription()).build(player));
                 }
             }
 

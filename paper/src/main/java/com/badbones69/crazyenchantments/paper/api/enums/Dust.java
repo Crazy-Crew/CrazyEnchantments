@@ -73,7 +73,7 @@ public enum Dust {
     }
 
     public ItemStack getDust(final Audience player, final int percent, final int amount) {
-        final ItemStack item = this.crazyManager.getDust(this).addLorePlaceholder("%Percent%", String.valueOf(percent)).setAmount(amount).build(player);
+        final ItemStack item = this.crazyManager.getDust(this).addPlaceholder("%Percent%", String.valueOf(percent)).setAmount(amount).build(player);
 
         if (Objects.equals(getName(), FAILED_DUST.getName())) return item;
 

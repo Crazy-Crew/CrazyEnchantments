@@ -116,7 +116,7 @@ public class CommandManager {
                     }
                 });
 
-                Optional.ofNullable(Methods.getEnchantment(argument)).ifPresent(enchantment -> {
+                Methods.getEnchantment(argument).ifPresent(enchantment -> {
                     for (int amount = 1; amount <= enchantment.getMaxLevel(); amount++) {
                         completions.add(String.valueOf(amount));
                     }

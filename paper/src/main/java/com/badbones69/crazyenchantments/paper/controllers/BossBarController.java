@@ -1,19 +1,21 @@
 package com.badbones69.crazyenchantments.paper.controllers;
 
 import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
+import com.ryderbelserion.fusion.api.FusionProvider;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import net.kyori.adventure.bossbar.BossBar;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class BossBarController {
+public class BossBarController { //todo() this shit sucks lol
 
     private final HashMap<UUID, BossBar> bossBars;
     private final CrazyEnchantments plugin;
+
+    private final FusionPaper fusion = (FusionPaper) FusionProvider.api();
 
     public BossBarController(CrazyEnchantments plugin) {
         this.bossBars = new HashMap<>();
@@ -38,9 +40,9 @@ public class BossBarController {
         return bossBars.get(player.getUniqueId());
     }
 
-    private void createBossBars(Player player, Component displayText, float progress) {
+    private void createBossBars(Player player, String displayText, float progress) {
         if (hasBossBar(player)) return;
-        BossBar bossBar = BossBar.bossBar(displayText, progress, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
+        BossBar bossBar = BossBar.bossBar(this.fusion.asComponent(player, displayText), progress, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
         bossBars.put(player.getUniqueId(), bossBar);
         player.showBossBar(bossBar);
 
@@ -60,52 +62,11 @@ public class BossBarController {
      * @param text the message that you want to be displayed by the boss bar
      * @param progress value between 0f and 1f of how much the progress bar should be filled
      */
-    public void updateBossBar(Player player, Component text, float progress) {
+    public void updateBossBar(Player player, String text, float progress) {
         if (!hasBossBar(player)) {
             createBossBars(player, text, progress);
         } else {
-            bossBars.replace(player.getUniqueId(), getBossBar(player).name(text).progress(progress));
-        }
-        player.showBossBar(getBossBar(player));
-    }
-
-    /**
-     * @see #updateBossBar(Player, Component, float)
-     */
-    public void updateBossBar(Player player, String text, float progress) {
-        updateBossBar(player, ColorUtils.legacyTranslateColourCodes(text), progress);
-    }
-
-    /**
-     * Updates the boss bar repeatedly in order to make it appear smooth.
-     * @param intervals amount of times that the
-     * boss bar is updated to get to the final value
-     * @see #updateBossBar
-     */
-    public void updateBossBarGradually(Player player, String text, float progress, int intervals) {
-        Component newText = ColorUtils.legacyTranslateColourCodes(text);
-        if (!hasBossBar(player)) {
-            createBossBars(player, newText, progress);
-        } else {
-            BossBar bossBar = getBossBar(player).name(newText);
-            float from = bossBar.progress();
-            float difference = (progress - from)/intervals;
-
-            if ((from != progress)) {
-                for (int i = 0; i < intervals; ++i) {
-
-                    from += difference;
-
-                    if (from > 1 || from < 0) break;
-
-                    bossBar.progress(from);
-
-                }
-            }
-
-            bossBar.progress(progress);
-
-            bossBars.replace(player.getUniqueId(), bossBar);
+            bossBars.replace(player.getUniqueId(), getBossBar(player).name(this.fusion.asComponent(player, text)).progress(progress));
         }
         player.showBossBar(getBossBar(player));
     }

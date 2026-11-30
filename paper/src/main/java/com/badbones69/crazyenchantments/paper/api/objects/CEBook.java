@@ -8,17 +8,17 @@ import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.EnchantedBook;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.ryderbelserion.common.utils.RandomUtils;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import net.kyori.adventure.audience.Audience;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CEBook {
 
@@ -229,24 +229,28 @@ public class CEBook {
      * @return Return the book as an ItemBuilder.
      */
     public ItemBuilder getItemBuilder() {
-        String name = this.enchantment.getCustomName() + " " + NumberUtils.convertLevelString(level);
-        List<String> lore = new ArrayList<>();
+        final String name = this.enchantment.getCustomName() + " " + NumberUtils.convertLevelString(level);
 
         final CommentedConfigurationNode configuration = Files.CONFIG.getConfiguration();
 
-        for (final String bookLine : StringUtils.getStringList(configuration.node("Settings", "EnchantmentBookLore"))) {
-            if (bookLine.contains("%Description%") || bookLine.contains("%description%")) {
-                for (String enchantmentLine : this.enchantment.getInfoDescription()) {
-                    lore.add(ColorUtils.color(enchantmentLine));
-                }
+        final List<String> lore = new ArrayList<>();
+
+        final Map<String, String> placeholders = new HashMap<>();
+
+        placeholders.putIfAbsent("%destroy_rate%", String.valueOf(this.destroyRate));
+        placeholders.putIfAbsent("%success_rate%", String.valueOf(this.successRate));
+
+        for (final String line : StringUtils.getStringList(configuration.node("Settings", "EnchantmentBookLore"))) {
+            if (line.toLowerCase().contains("%description%")) {
+                lore.addAll(this.enchantment.getInfoDescription());
             } else {
-                lore.add(ColorUtils.color(bookLine)
-                        .replace("%Destroy_Rate%", String.valueOf(this.destroyRate)).replace("%destroy_rate%", String.valueOf(this.destroyRate))
-                        .replace("%Success_Rate%", String.valueOf(this.successRate)).replace("%success_rate%", String.valueOf(this.successRate)));
+                lore.add(line);
             }
         }
 
-        return this.bookSettings.getNormalBook().setAmount(this.amount).setName(name).setLore(lore).setGlow(this.glowing);
+        return this.bookSettings.getNormalBook().setAmount(this.amount).setName(name).lore(lore)
+                .setPlaceholders(placeholders)
+                .setGlow(this.glowing);
     }
     
     /**

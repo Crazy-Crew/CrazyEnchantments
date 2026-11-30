@@ -13,11 +13,10 @@ import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -30,9 +29,9 @@ public class CEPlayer {
 
     private final Server server = this.plugin.getServer();
 
+    private final Map<String, GkitCoolDown> cooldowns;
     private final String playerName;
     private final UUID uuid;
-    private final List<GkitCoolDown> gkitCoolDowns;
     private Double rageMultiplier;
     private boolean hasRage;
     private int rageLevel;
@@ -42,10 +41,10 @@ public class CEPlayer {
     /**
      * Used to make a new CEPlayer.
      * @param uuid The player uuid.
-     * @param gkitCoolDowns The cool-downs the player has.
+     * @param cooldowns The cool-downs the player has.
      */
-    public CEPlayer(String player, UUID uuid, List<GkitCoolDown> gkitCoolDowns) {
-        this.gkitCoolDowns = gkitCoolDowns;
+    public CEPlayer(String player, UUID uuid, Map<String, GkitCoolDown> cooldowns) {
+        this.cooldowns = cooldowns;
         this.hasRage = false;
         this.rageLevel = 0;
         this.rageMultiplier = 0.0;
@@ -54,8 +53,8 @@ public class CEPlayer {
         this.uuid = uuid;
     }
 
-    public CEPlayer(UUID uuid, List<GkitCoolDown> gkitCoolDowns) {
-        this("Unavailable", uuid, gkitCoolDowns);
+    public CEPlayer(UUID uuid, Map<String, GkitCoolDown> cooldowns) {
+        this("Unavailable", uuid, cooldowns);
     }
     
     /**
@@ -186,7 +185,7 @@ public class CEPlayer {
      * @return The cool-downs the player has.
      */
     public List<GkitCoolDown> getCoolDowns() {
-        return this.gkitCoolDowns;
+        return this.cooldowns.values().stream().toList();
     }
     
     /**
@@ -195,11 +194,7 @@ public class CEPlayer {
      * @return The cool-down object the player has.
      */
     public GkitCoolDown getCoolDown(GKitz kit) {
-        for (GkitCoolDown gkitCoolDown : this.gkitCoolDowns) {
-            if (gkitCoolDown.getGKitz() == kit) return gkitCoolDown;
-        }
-
-        return null;
+        return this.cooldowns.getOrDefault(kit.getName().toLowerCase(), null);
     }
     
     /**
@@ -207,14 +202,9 @@ public class CEPlayer {
      * @param gkitCoolDown The cool-down you are adding.
      */
     public void addCoolDown(GkitCoolDown gkitCoolDown) {
-        List<GkitCoolDown> playerGkitCoolDowns = new ArrayList<>();
+        final String name = gkitCoolDown.getGKitz().getName();
 
-        for (GkitCoolDown c : getCoolDowns()) {
-            if (c.getGKitz().getName().equalsIgnoreCase(gkitCoolDown.getGKitz().getName())) playerGkitCoolDowns.add(c);
-        }
-
-        this.gkitCoolDowns.removeAll(playerGkitCoolDowns);
-        this.gkitCoolDowns.add(gkitCoolDown);
+        this.cooldowns.put(name.toLowerCase(), gkitCoolDown);
     }
     
     /**
@@ -242,7 +232,7 @@ public class CEPlayer {
      * @param gkitCoolDown The cool-down you want to remove.
      */
     public void removeCoolDown(GkitCoolDown gkitCoolDown) {
-        this.gkitCoolDowns.remove(gkitCoolDown);
+        this.cooldowns.remove(gkitCoolDown.getGKitz().getName().toLowerCase());
     }
     
     /**
@@ -250,13 +240,7 @@ public class CEPlayer {
      * @param kit The gkit cool-down you want to remove.
      */
     public void removeCoolDown(GKitz kit) {
-        List<GkitCoolDown> playerGkitCoolDowns = new ArrayList<>();
-
-        for (GkitCoolDown gkitCoolDown : getCoolDowns()) {
-            if (gkitCoolDown.getGKitz().getName().equalsIgnoreCase(kit.getName())) playerGkitCoolDowns.add(gkitCoolDown);
-        }
-
-        this.gkitCoolDowns.removeAll(playerGkitCoolDowns);
+        this.cooldowns.remove(kit.getName().toLowerCase());
     }
     
     /**

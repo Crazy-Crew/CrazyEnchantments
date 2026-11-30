@@ -26,8 +26,8 @@ public class EnchantmentType {
         this.displayItem = new ItemBuilder()
                 .setMaterial(configuration.node("Display-Item", "Item").getString("Stone"))
                 .setItemModel(configuration.node("Display-Item", "Model", "Namespace").getString(""), configuration.node("Display-Item", "Model", "Key").getString(""))
-                .setName(configuration.node("Display-Item", "Name").getString("&cError getting name for %s".formatted(name)))
-                .setLore(StringUtils.getStringList(configuration.node("Display-Item", "Lore")))
+                .setName(configuration.node("Display-Item", "Name").getString("<red>Error getting name for %s".formatted(name)))
+                .lore(StringUtils.getStringList(configuration.node("Display-Item", "Lore")))
                 .build();
 
         for (final String type : StringUtils.getStringList(configuration.node("Enchantable-Items"))) {

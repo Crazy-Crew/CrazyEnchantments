@@ -46,8 +46,8 @@ public class TinkererMenu extends InventoryBuilder {
         final CommentedConfigurationNode section = this.configuration.node("Settings");
 
         final ItemStack button = new ItemBuilder().setMaterial(section.node("TradeButton-Type").getString("RED_STAINED_GLASS_PANE"))
-                .setName(section.node("TradeButton").getString("&eClick to accept the trade"))
-                .setLore(StringUtils.getStringList(section.node("TradeButton-Lore")))
+                .setName(section.node("TradeButton").getString("<yellow>Click to accept the trade"))
+                .lore(StringUtils.getStringList(section.node("TradeButton-Lore")))
                 .setItemModel(section.node("TradeButton-Model", "Namespace").getString(""), section.node("TradeButton-Model", "Key").getString(""))
                 .addKey(DataKeys.trade_button.getNamespacedKey(), "").build(player);
 

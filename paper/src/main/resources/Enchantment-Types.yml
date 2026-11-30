@@ -1,6 +1,6 @@
 Info-GUI-Settings:
   Inventory:
-    Name: '&c&lEnchantment Info'
+    Name: '<red><b>Enchantment Info'
     Size: 18
   Back-Item:
     Right:
@@ -11,7 +11,7 @@ Info-GUI-Settings:
         Namespace: ""
         # diamond_helmet
         Key: ""
-      Name: '&7&l<<&b&lBack'
+      Name: '<gray><b><<<aqua><b>Back'
       Lore: [ ]
     Left:
       Item: 'NETHER_STAR'
@@ -21,7 +21,7 @@ Info-GUI-Settings:
         Namespace: ""
         # diamond_helmet
         Key: ""
-      Name: '&b&lBack&7&l>>'
+      Name: '<aqua><b>Back<gray><b>>>'
       Lore: [ ]
 Types:
   Helmet:
@@ -34,16 +34,16 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 1
-      Name: '&e&lHelmet Enchantments'
+      Name: '<yellow><b>Helmet Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Leather Helmet'
-        - '&a- Chain Helmet'
-        - '&a- Gold Helmet'
-        - '&a- Iron Helmet'
-        - '&a- Diamond Helmet'
-        - '&a- Netherite Helmet'
-        - '&a- Turtle Helmet'
+        - '<gray>Enchantable Items:'
+        - '<green>- Leather Helmet'
+        - '<green>- Chain Helmet'
+        - '<green>- Gold Helmet'
+        - '<green>- Iron Helmet'
+        - '<green>- Diamond Helmet'
+        - '<green>- Netherite Helmet'
+        - '<green>- Turtle Helmet'
     Enchantable-Items:
       - 'LEATHER_HELMET'
       - 'CHAINMAIL_HELMET'
@@ -62,15 +62,15 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 2
-      Name: '&e&lBoot Enchantments'
+      Name: '<yellow><b>Boot Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Leather Boots'
-        - '&a- Chain Boots'
-        - '&a- Gold Boots'
-        - '&a- Iron Boots'
-        - '&a- Diamond Boots'
-        - '&a- Netherite Boots'
+        - '<gray>Enchantable Items:'
+        - '<green>- Leather Boots'
+        - '<green>- Chain Boots'
+        - '<green>- Gold Boots'
+        - '<green>- Iron Boots'
+        - '<green>- Diamond Boots'
+        - '<green>- Netherite Boots'
     Enchantable-Items:
       - 'LEATHER_BOOTS'
       - 'CHAINMAIL_BOOTS'
@@ -88,15 +88,15 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 3
-      Name: '&e&lArmor Enchantments'
+      Name: '<yellow><b>Armor Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Leather Armor'
-        - '&a- Chain Armor'
-        - '&a- Gold Armor'
-        - '&a- Iron Armor'
-        - '&a- Diamond Armor'
-        - '&a- Netherite Armor'
+        - '<gray>Enchantable Items:'
+        - '<green>- Leather Armor'
+        - '<green>- Chain Armor'
+        - '<green>- Gold Armor'
+        - '<green>- Iron Armor'
+        - '<green>- Diamond Armor'
+        - '<green>- Netherite Armor'
     Enchantable-Items:
       - 'LEATHER_HELMET'
       - 'CHAINMAIL_HELMET'
@@ -133,10 +133,10 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 4
-      Name: '&e&lBow Enchantments'
+      Name: '<yellow><b>Bow Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Bow'
+        - '<gray>Enchantable Items:'
+        - '<green>- Bow'
     Enchantable-Items:
       - 'BOW'
   Sword:
@@ -149,15 +149,15 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 5
-      Name: '&e&lSword Enchantments'
+      Name: '<yellow><b>Sword Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Wooden Sword'
-        - '&a- Stone Sword'
-        - '&a- Gold Sword'
-        - '&a- Iron Sword'
-        - '&a- Diamond Sword'
-        - '&a- Netherite Sword'
+        - '<gray>Enchantable Items:'
+        - '<green>- Wooden Sword'
+        - '<green>- Stone Sword'
+        - '<green>- Gold Sword'
+        - '<green>- Iron Sword'
+        - '<green>- Diamond Sword'
+        - '<green>- Netherite Sword'
     Enchantable-Items:
       - 'WOODEN_SWORD'
       - 'STONE_SWORD'
@@ -175,15 +175,15 @@ Types:
         Namespace: ""
         # diamond_helmet
         Key: ""
-      Name: '&e&lAxe Enchantments'
+      Name: '<yellow><b>Axe Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Wooden Axe'
-        - '&a- Stone Axe'
-        - '&a- Iron Axe'
-        - '&a- Golden Axe'
-        - '&a- Diamond Axe'
-        - '&a- Netherite Axe'
+        - '<gray>Enchantable Items:'
+        - '<green>- Wooden Axe'
+        - '<green>- Stone Axe'
+        - '<green>- Iron Axe'
+        - '<green>- Golden Axe'
+        - '<green>- Diamond Axe'
+        - '<green>- Netherite Axe'
     Enchantable-Items:
       - 'WOODEN_AXE'
       - 'STONE_AXE'
@@ -201,15 +201,15 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 7
-      Name: '&e&lHoe Enchantments'
+      Name: '<yellow><b>Hoe Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Wooden Hoe'
-        - '&a- Stone Hoe'
-        - '&a- Gold Hoe'
-        - '&a- Iron Hoe'
-        - '&a- Diamond Hoe'
-        - '&a- Netherite Hoe'
+        - '<gray>Enchantable Items:'
+        - '<green>- Wooden Hoe'
+        - '<green>- Stone Hoe'
+        - '<green>- Gold Hoe'
+        - '<green>- Iron Hoe'
+        - '<green>- Diamond Hoe'
+        - '<green>- Netherite Hoe'
     Enchantable-Items:
       - 'WOODEN_HOE'
       - 'STONE_HOE'
@@ -227,15 +227,15 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 8
-      Name: '&e&lPickaxe Enchantments'
+      Name: '<yellow><b>Pickaxe Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Wooden Pickaxe'
-        - '&a- Stone Pickaxe'
-        - '&a- Gold Pickaxe'
-        - '&a- Iron Pickaxe'
-        - '&a- Diamond Pickaxe'
-        - '&a- Netherite Pickaxe'
+        - '<gray>Enchantable Items:'
+        - '<green>- Wooden Pickaxe'
+        - '<green>- Stone Pickaxe'
+        - '<green>- Gold Pickaxe'
+        - '<green>- Iron Pickaxe'
+        - '<green>- Diamond Pickaxe'
+        - '<green>- Netherite Pickaxe'
     Enchantable-Items:
       - 'WOODEN_PICKAXE'
       - 'STONE_PICKAXE'
@@ -253,14 +253,14 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 9
-      Name: '&e&lTool Enchantments'
+      Name: '<yellow><b>Tool Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- All Pickaxes'
-        - '&a- All Axes'
-        - '&a- All Shovels'
-        - '&a- All Hoes'
-        - '&a- Shears'
+        - '<gray>Enchantable Items:'
+        - '<green>- All Pickaxes'
+        - '<green>- All Axes'
+        - '<green>- All Shovels'
+        - '<green>- All Hoes'
+        - '<green>- Shears'
     Enchantable-Items:
       - 'WOODEN_PICKAXE'
       - 'STONE_PICKAXE'
@@ -297,14 +297,14 @@ Types:
         # diamond_helmet
         Key: ""
       Slot: 14
-      Name: '&e&lDamaged Item Enchantments'
+      Name: '<yellow><b>Damaged Item Enchantments'
       Lore:
-        - '&7Enchantable Items:'
-        - '&a- Fishing Rods.'
-        - '&a- Shears'
-        - '&a- All Tools'
-        - '&a- All Armor'
-        - '&a- All Weapons'
+        - '<gray>Enchantable Items:'
+        - '<green>- Fishing Rods.'
+        - '<green>- Shears'
+        - '<green>- All Tools'
+        - '<green>- All Armor'
+        - '<green>- All Weapons'
     Enchantable-Items:
       - 'WOODEN_PICKAXE'
       - 'STONE_PICKAXE'

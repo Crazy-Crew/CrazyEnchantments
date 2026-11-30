@@ -1,6 +1,7 @@
 package com.badbones69.crazyenchantments.paper.api.builders.types.gkitz;
 
 import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
+import com.badbones69.crazyenchantments.paper.Methods;
 import com.badbones69.crazyenchantments.paper.api.CrazyManager;
 import com.badbones69.crazyenchantments.paper.api.builders.InventoryBuilder;
 import com.badbones69.crazyenchantments.paper.api.builders.types.MenuManager;
@@ -10,7 +11,6 @@ import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
@@ -61,21 +61,16 @@ public class KitsMenu extends InventoryBuilder {
                 final List<Component> lore = new ArrayList<>();
                 final GkitCoolDown gkitCooldown = !cePlayer.canUseGKit(kit) && cePlayer.hasGkitPermission(kit) ? cePlayer.getCoolDown(kit) : new GkitCoolDown();
 
+                final Component empty = Component.empty();
 
-                final List<Component> currentLore = displayItem.lore();
-
-                if (currentLore != null) {
-                    for (Component line : currentLore) {
-                        final String index = ColorUtils.toLegacy(line).toLowerCase();
-
-                        if (index.matches(".*%(day|hour|minute|second)%.*")) {
-                            final String translated = this.fusion.replacePlaceholders(index, gkitCooldown.getCoolDownLeft());
-
-                            line = ColorUtils.legacyTranslateColourCodes(translated);
-                        }
-
-                        lore.add(line);
+                for (final Component component : Methods.getLore(displayItem)) {
+                    if (component.equals(empty)) {
+                        continue;
                     }
+
+                    lore.add(component.replaceText(builder ->
+                            builder.match(".*%(day|hour|minute|second)%.*").replacement(function -> function.content(
+                                    this.fusion.replacePlaceholders(function.content(), gkitCooldown.getCoolDownLeft())))));
                 }
 
                 displayItem.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());

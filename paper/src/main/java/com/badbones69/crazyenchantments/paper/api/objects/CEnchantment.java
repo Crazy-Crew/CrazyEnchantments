@@ -6,11 +6,9 @@ import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.events.RegisteredCEnchantmentEvent;
 import com.badbones69.crazyenchantments.paper.api.events.UnregisterCEnchantmentEvent;
 import com.badbones69.crazyenchantments.paper.api.objects.enchants.EnchantmentType;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import org.bukkit.Sound;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +42,7 @@ public class CEnchantment {
         this.customName = name;
         this.activated = true;
         this.maxLevel = 3;
-        this.infoName = ColorUtils.color("&7" + name);
+        this.infoName = "<gray>%s".formatted(this.name);
         this.chance = 0;
         this.chanceIncrease = 0;
         this.infoDescription = new ArrayList<>();
@@ -60,6 +58,7 @@ public class CEnchantment {
 
     public CEnchantment setConflicts(List<String> conflicts) {
         this.conflicts = conflicts;
+
         return this;
     }
 
@@ -139,7 +138,7 @@ public class CEnchantment {
     }
 
     public CEnchantment setInfoName(String infoName) {
-        this.infoName = ColorUtils.color(infoName);
+        this.infoName = infoName;
 
         return this;
     }
@@ -185,12 +184,8 @@ public class CEnchantment {
         return this.infoDescription;
     }
 
-    public CEnchantment setInfoDescription(List<String> infoDescription) {
-        List<String> info = new ArrayList<>();
-
-        infoDescription.forEach(lore -> info.add(ColorUtils.color(lore)));
-
-        this.infoDescription = info;
+    public CEnchantment setInfoDescription(final List<String> infoDescription) {
+        this.infoDescription = new ArrayList<>(infoDescription);
 
         return this;
     }

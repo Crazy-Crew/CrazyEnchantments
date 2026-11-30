@@ -2,7 +2,7 @@ package com.badbones69.crazyenchantments.paper.api;
 
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
+import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.ryderbelserion.common.api.enums.Files;
 import com.ryderbelserion.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
@@ -32,19 +32,19 @@ public class CrazyItems {
                 .setMaterial(ConfigUtils.getNode(config, "Settings.Scrambler.Item").getString("SUNFLOWER"))
                 .setItemModel(ConfigUtils.getNode(config, "Settings.Scrambler.Item.Model.Namespace").getString(""),
                         ConfigUtils.getNode(config, "Settings.Scrambler.Item.Model.Key").getString(""))
-                .setName(ConfigUtils.getNode(config, "Settings.Scrambler.Name").getString("&cError getting name for scrambler item."))
-                .setLore(StringUtils.getStringList(config.node("Settings", "Scrambler", "Lore")))
+                .setName(ConfigUtils.getNode(config, "Settings.Scrambler.Name").getString("<red>Error getting name for scrambler item."))
+                .lore(StringUtils.getStringList(config.node("Settings", "Scrambler", "Lore")))
                 .setGlow(ConfigUtils.getNode(config, "Settings.Scrambler.Glowing").getBoolean(false));
 
         this.pointer = new ItemBuilder()
                 .setMaterial(ConfigUtils.getNode(config, "Settings.Scrambler.GUI.Pointer.Item").getString("REDSTONE_TORCH"))
                 .setItemModel(ConfigUtils.getNode(config, "Settings.Scrambler.GUI.Pointer.Item.Model.Namespace").getString(""),
                         ConfigUtils.getNode(config, "Settings.Scrambler.GUI.Pointer.Item.Model.Key").getString(""))
-                .setName(ConfigUtils.getNode(config, "Settings.Scrambler.GUI.Pointer.Name").getString("&cError getting name for pointer item."))
-                .setLore(StringUtils.getStringList(config.node("Settings", "Scrambler", "GUI", "Pointer", "Lore")));
+                .setName(ConfigUtils.getNode(config, "Settings.Scrambler.GUI.Pointer.Name").getString("<red>Error getting name for pointer item."))
+                .lore(StringUtils.getStringList(config.node("Settings", "Scrambler", "GUI", "Pointer", "Lore")));
 
         this.animationToggle = config.node("Settings", "Scrambler", "GUI", "Toggle").getBoolean(true);
-        this.guiName = ColorUtils.color(config.node("Settings", "Scrambler", "GUI", "Name").getString("&cError getting name for scrambler gui name."));
+        this.guiName = config.node("Settings", "Scrambler", "GUI", "Name").getString("<red>Error getting name for scrambler gui name.");
     }
 
     private String suffix;
@@ -54,7 +54,7 @@ public class CrazyItems {
     private int blackScrollChance;
 
     public void loadScrollControl(final CommentedConfigurationNode config) {
-        this.suffix = config.node("Settings", "TransmogScroll", "Amount-of-Enchantments").getString(" &7[&6&n%amount%&7]");
+        this.suffix = config.node("Settings", "TransmogScroll", "Amount-of-Enchantments").getString(" <gray>[</gray><gold><u>%amount%</u></gold><gray>]</gray>");
         this.countVanillaEnchantments = config.node("Settings", "TransmogScroll", "Count-Vanilla-Enchantments").getBoolean(true);
         this.useSuffix = config.node("Settings", "TransmogScroll", "Amount-Toggle").getBoolean(true);
         this.blackScrollChance = config.node("Settings", "BlackScroll", "Chance").getInt(75);
@@ -103,7 +103,7 @@ public class CrazyItems {
                 .setName(ConfigUtils.getNode(config, "Settings.Slot_Crystal.Name").getString("Error getting slot crystal name."))
                 .setItemModel(ConfigUtils.getNode(config, "Settings.Slot_Crystal.Model.Namespace").getString(""),
                         ConfigUtils.getNode(config, "Settings.Slot_Crystal.Model.Key").getString(""))
-                .setLore(StringUtils.getStringList(config.node(ConfigUtils.getString("Settings.Slot_Crystal.Lore"))))
+                .lore(StringUtils.getStringList(config.node(ConfigUtils.getString("Settings.Slot_Crystal.Lore"))))
                 .setGlow(ConfigUtils.getNode(config, "Settings.Slot_Crystal.Glowing").getBoolean(false))
                 .addKey(DataKeys.slot_crystal.getNamespacedKey(), "");
 
@@ -117,8 +117,8 @@ public class CrazyItems {
     public void setGlass(Inventory inv) {
         for (int slot = 0; slot < 9; slot++) {
             if (slot != 4) {
-                inv.setItem(slot, ColorUtils.getRandomPaneColor().setName(" ").build());
-                inv.setItem(slot + 18, ColorUtils.getRandomPaneColor().setName(" ").build());
+                inv.setItem(slot, DyeUtils.getRandomPaneColor().setName(" ").build());
+                inv.setItem(slot + 18, DyeUtils.getRandomPaneColor().setName(" ").build());
             } else {
                 inv.setItem(slot, this.pointer.build());
                 inv.setItem(slot + 18, this.pointer.build());

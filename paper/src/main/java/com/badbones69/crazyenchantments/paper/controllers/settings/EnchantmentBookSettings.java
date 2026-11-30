@@ -4,6 +4,7 @@ import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
 import com.badbones69.crazyenchantments.paper.Methods;
 import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.economy.Currency;
+import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
 import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
@@ -14,9 +15,9 @@ import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
 import com.badbones69.crazyenchantments.paper.api.objects.Category;
 import com.badbones69.crazyenchantments.paper.api.objects.LostBook;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.EnchantUtils;
 import com.google.common.collect.Lists;
+import com.ryderbelserion.common.utils.ComponentUtils;
 import com.ryderbelserion.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
@@ -29,7 +30,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.configurate.CommentedConfigurationNode;
@@ -115,28 +115,30 @@ public class EnchantmentBookSettings {
         final String data = itemStack.getPersistentDataContainer().get(DataKeys.enchantments.getNamespacedKey(), PersistentDataType.STRING);
         final Enchant enchantData = data != null ? Methods.getGson().fromJson(data, Enchant.class) : new Enchant(new HashMap<>());
 
-        final List<Component> lore = itemStack.lore();
+        final List<Component> lines = new ArrayList<>();
 
-        final List<Component> oldLore = lore != null ? lore : new ArrayList<>();
+        for (final Map.Entry<CEnchantment, Integer> entries : enchantments.entrySet()) {
+            final CEnchantment enchantment = entries.getKey();
+            final int level = entries.getValue();
 
-        final List<Component> newLore = new ArrayList<>();
+            final String line = "%s %s".formatted(enchantment.getCustomName(), NumberUtils.convertLevelString(level));
 
-        for (Map.Entry<CEnchantment, Integer> entry : enchantments.entrySet()) {
-            final CEnchantment enchantment = entry.getKey();
-            final int level = entry.getValue();
+            lines.add(this.fusion.asComponent(line));
 
-            final String loreString = enchantment.getCustomName() + " " + NumberUtils.convertLevelString(level);
-
-            newLore.add(ColorUtils.legacyTranslateColourCodes(loreString));
-
-            for (Map.Entry<CEnchantment, Integer> x : enchantments.entrySet()) {
-                enchantData.addEnchantment(x.getKey().getName(), x.getValue());
+            for (final Map.Entry<CEnchantment, Integer> index  : enchantments.entrySet()) {
+                enchantData.addEnchantment(index.getKey().getName(), index.getValue());
             }
         }
 
-        newLore.addAll(oldLore);
+        if (itemStack.hasData(DataComponentTypes.LORE)) {
+            final ItemLore itemLore = itemStack.getData(DataComponentTypes.LORE);
 
-        itemStack.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(newLore).build());
+            if (itemLore != null) {
+                lines.addAll(itemLore.lines());
+            }
+        }
+
+        itemStack.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lines).build());
 
         itemStack.editPersistentDataContainer(container -> container.set(DataKeys.enchantments.getNamespacedKey(), PersistentDataType.STRING, Methods.getGson().toJson(enchantData)));
     }
@@ -340,8 +342,8 @@ public class EnchantmentBookSettings {
                                     .getString(""), category.node("LostBook", "Model", "Key")
                                     .getString(""))
                             .setPlayerName(category.node("LostBook", "Player").getString(""))
-                            .setName(category.node("LostBook", "Name").getString("&cError getting name for LostBook."))
-                            .setLore(StringUtils.getStringList(category.node("LostBook", "Lore")))
+                            .setName(category.node("LostBook", "Name").getString("<red>Error getting name for LostBook."))
+                            .lore(StringUtils.getStringList(category.node("LostBook", "Lore")))
                             .setGlow(category.node("LostBook", "Glowing").getBoolean(true)),
                     category.node("LostBook", "Cost").getInt(100),
                     Currency.getCurrency(category.node("LostBook", "Currency").getString("XP_TOTAL")),
@@ -356,11 +358,11 @@ public class EnchantmentBookSettings {
                     category.node("Slot").getInt(-1),
                     category.node("InGUI").getBoolean(true),
                     new ItemBuilder()
-                            .setName(category.node("Name").getString("&cError getting name for %s".formatted(id)))
-                            .setMaterial(category.node("Item").getString(ColorUtils.getRandomPaneColor().getName()))
+                            .setName(category.node("Name").getString("<red>Error getting name for %s".formatted(id)))
+                            .setMaterial(category.node("Item").getString(DyeUtils.getRandomPaneColor().getName()))
                             .setItemModel(category.node("Model", "Namespace").getString(""), category.node("Model", "Key").getString(""))
                             .setPlayerName(category.node("Player").getString(""))
-                            .setLore(StringUtils.getStringList(category.node("Lore")))
+                            .lore(StringUtils.getStringList(category.node("Lore")))
                             .setGlow(category.node("Glowing").getBoolean(false)),
                     category.node("Cost").getInt(100),
                     Currency.getCurrency(category.node("Currency").getString("XP_TOTAL")),
@@ -392,12 +394,8 @@ public class EnchantmentBookSettings {
         return null;
     }
 
-    private List<Color> getColors(String string) {
-        List<Color> colors = new ArrayList<>();
-
-        ColorUtils.color(colors, string);
-
-        return colors;
+    private List<Color> getColors(final String index) {
+        return DyeUtils.color(index);
     }
 
     /**
@@ -423,12 +421,14 @@ public class EnchantmentBookSettings {
     public @NotNull ItemStack removeEnchantment(@NotNull final ItemStack itemStack, @NotNull final CEnchantment enchant) {
         final PersistentDataContainerView view = itemStack.getPersistentDataContainer();
 
-        final List<Component> lore = itemStack.lore();
+        final ItemLore itemLore = itemStack.getData(DataComponentTypes.LORE);
 
-        if (lore != null) {
-            lore.removeIf(loreComponent -> ColorUtils.toPlainText(loreComponent).contains(ColorUtils.stripStringColour(enchant.getCustomName())));
+        if (itemLore != null) {
+            final List<Component> components = new ArrayList<>(itemLore.lines());
 
-            itemStack.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+            components.removeIf(component -> ComponentUtils.plain(component).contains(ComponentUtils.plain(this.fusion.asComponent(enchant.getCustomName()))));
+
+            itemStack.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(components).build());
         }
 
         Enchant data;
@@ -457,13 +457,15 @@ public class EnchantmentBookSettings {
     public void removeEnchantments(@NotNull ItemStack itemStack, @NotNull List<CEnchantment> enchants) {
         final PersistentDataContainerView view = itemStack.getPersistentDataContainer();
 
-        final List<Component> lore = itemStack.lore();
+        final ItemLore itemLore = itemStack.getData(DataComponentTypes.LORE);
 
-        if (lore != null) {
+        if (itemLore != null) {
             for (final CEnchantment enchant : enchants) {
-                lore.removeIf(loreComponent -> ColorUtils.toPlainText(loreComponent).contains(ColorUtils.stripStringColour(enchant.getCustomName())));
+                final List<Component> components = new ArrayList<>(itemLore.lines());
 
-                itemStack.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+                components.removeIf(component -> ComponentUtils.plain(component).contains(ComponentUtils.plain(this.fusion.asComponent(enchant.getCustomName()))));
+
+                itemStack.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(components).build());
             }
         }
 
@@ -478,13 +480,9 @@ public class EnchantmentBookSettings {
         enchants.forEach(enchant -> data.removeEnchantment(enchant.getName()));
 
         if (data.isEmpty() && view.has(DataKeys.enchantments.getNamespacedKey())) {
-            itemStack.editPersistentDataContainer(container -> {
-                container.remove(DataKeys.enchantments.getNamespacedKey());
-            });
+            itemStack.editPersistentDataContainer(container -> container.remove(DataKeys.enchantments.getNamespacedKey()));
         } else {
-            itemStack.editPersistentDataContainer(container -> {
-                container.set(DataKeys.enchantments.getNamespacedKey(), PersistentDataType.STRING, Methods.getGson().toJson(data));
-            });
+            itemStack.editPersistentDataContainer(container -> container.set(DataKeys.enchantments.getNamespacedKey(), PersistentDataType.STRING, Methods.getGson().toJson(data)));
         }
     }
 }

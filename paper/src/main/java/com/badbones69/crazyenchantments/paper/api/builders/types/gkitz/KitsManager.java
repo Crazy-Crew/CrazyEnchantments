@@ -3,7 +3,7 @@ package com.badbones69.crazyenchantments.paper.api.builders.types.gkitz;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
+import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
@@ -11,7 +11,7 @@ import org.spongepowered.configurate.CommentedConfigurationNode;
 
 public class KitsManager {
 
-    private static Component inventoryName;
+    private static String inventoryName;
     private static int inventorySize;
 
     private static ItemStack backRight, backLeft;
@@ -21,7 +21,7 @@ public class KitsManager {
 
         final CommentedConfigurationNode section = configuration.node("Info-GUI-Settings");
 
-        inventoryName = ColorUtils.legacyTranslateColourCodes(section.node("Inventory", "Name").getString("&c&lEnchantment Info"));
+        inventoryName = section.node("Inventory", "Name").getString("<red><bold>Enchantment Info");
         inventorySize = section.node("Inventory", "Size").getInt(18);
 
         final CommentedConfigurationNode backItemRightSection = section.node("Back-Item", "Right");
@@ -30,8 +30,8 @@ public class KitsManager {
                 .setMaterial(backItemRightSection.node("Item").getString("NETHER_STAR"))
                 .setPlayerName(backItemRightSection.node("Player").getString(""))
                 .setItemModel(backItemRightSection.node("Model", "Namespace").getString(""), backItemRightSection.node("Model", "Key").getString(""))
-                .setName(backItemRightSection.node("Name").getString("&7&l<<&b&lBack"))
-                .setLore(StringUtils.getStringList(backItemRightSection.node("Lore")))
+                .setName(backItemRightSection.node("Name").getString("<gray><b><<<aqua><b>Back"))
+                .lore(StringUtils.getStringList(backItemRightSection.node("Lore")))
                 .addKey(DataKeys.back_right.getNamespacedKey(), "")
                 .build();
 
@@ -41,13 +41,13 @@ public class KitsManager {
                 .setMaterial(backItemLeftSection.node("Item").getString("NETHER_STAR"))
                 .setPlayerName(backItemLeftSection.node("Player").getString(""))
                 .setItemModel(backItemLeftSection.node("Model", "Namespace").getString(""), backItemRightSection.node("Model", "Key").getString(""))
-                .setName(backItemLeftSection.node("Name").getString("&b&lBack&7&l>>"))
-                .setLore(StringUtils.getStringList(backItemLeftSection.node("Lore")))
+                .setName(backItemLeftSection.node("Name").getString("<aqua><b>Back<gray><b>>>"))
+                .lore(StringUtils.getStringList(backItemLeftSection.node("Lore")))
                 .addKey(DataKeys.back_left.getNamespacedKey(), "")
                 .build();
     }
 
-    public static Component getInventoryName() {
+    public static String getInventoryName() {
         return inventoryName;
     }
 

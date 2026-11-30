@@ -11,6 +11,7 @@ import com.badbones69.crazyenchantments.paper.api.enums.CEnchantments;
 import com.badbones69.crazyenchantments.paper.api.enums.Dust;
 import com.badbones69.crazyenchantments.paper.api.enums.Scrolls;
 import com.badbones69.crazyenchantments.paper.api.utils.BowUtils;
+import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.managers.AllyManager;
@@ -26,7 +27,6 @@ import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.badbones69.crazyenchantments.paper.api.utils.AttributeUtils;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.WingsUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
@@ -79,7 +79,7 @@ public class CrazyManager {
 
     // Arrays.
     private final Map<Dust, ItemBuilder> dusts = new HashMap<>();
-    private final List<GKitz> gkitz = new ArrayList<>();
+    private final Map<String, GKitz> gkitz = new HashMap<>();
     private final Map<UUID, CEPlayer> players = new HashMap<>();
     private final List<Material> blockList = new ArrayList<>();
     private final Map<Material, Double> headMap = new HashMap<>();
@@ -278,10 +278,10 @@ public class CrazyManager {
                     final CommentedConfigurationNode display = child.node("Display");
 
                     final int displaySlot = display.node("Slot").getInt(-1);
-                    final String displayItem = display.node("Item").getString(ColorUtils.getRandomPaneColor().getName());
+                    final String displayItem = display.node("Item").getString(DyeUtils.getRandomPaneColor().getName());
 
                     final List<String> displayLore = StringUtils.getStringList(display.node("Lore"));
-                    final String displayName = display.node("Name").getString("&cError fetching name for %s".formatted(id));
+                    final String displayName = display.node("Name").getString("<red>Error fetching name for %s".formatted(id));
 
                     final String displayNamespace = display.node("Display", "Model", "Namespace").getString("");
                     final String displayKey = display.node("Display", "Model", "Key").getString("");
@@ -290,7 +290,7 @@ public class CrazyManager {
 
                     final ItemStack itemStack = new ItemBuilder().setMaterial(displayItem)
                             .setName(displayName)
-                            .setLore(displayLore)
+                            .lore(displayLore)
                             .setGlow(isGlowing)
                             .setItemModel(displayNamespace, displayKey)
                             .addKey(DataKeys.gkit_type.getNamespacedKey(), id.toString()).build();
@@ -303,7 +303,7 @@ public class CrazyManager {
 
                     itemStacks.addAll(getInfoGKit(StringUtils.getStringList(child.node("Fake-Items"))));
 
-                    this.gkitz.add(new GKitz(
+                    this.gkitz.put(id.toString(), new GKitz(
                             id.toString(),
                             displaySlot,
                             time,
@@ -363,8 +363,8 @@ public class CrazyManager {
 
         final ItemBuilder itemBuilder = new ItemBuilder();
 
-        itemBuilder.setName(section.node("Name").getString());
-        itemBuilder.setLore(StringUtils.getStringList(section.node("Lore")));
+        itemBuilder.setName(section.node("Name").getString("The name option is missing from the dust section for %s".formatted(dust.getConfigName())));
+        itemBuilder.lore(StringUtils.getStringList(section.node("Lore")));
 
         itemBuilder.setItemModel(
                 section.node("Model", "Namespace").getString(""),
@@ -386,7 +386,7 @@ public class CrazyManager {
         final UUID uuid = player.getUniqueId();
         final String asString = uuid.toString();
 
-        List<GkitCoolDown> cooldowns = new ArrayList<>();
+        final Map<String, GkitCoolDown> cooldowns = new HashMap<>();
 
         final CommentedConfigurationNode section = data.node(asString, "GKitz");
 
@@ -405,7 +405,7 @@ public class CrazyManager {
 
             calendar.setTimeInMillis(type.getLong());
 
-            cooldowns.add(new GkitCoolDown(kit, calendar));
+            cooldowns.put(kitName.toLowerCase(), new GkitCoolDown(kit, calendar));
         }
 
         addCEPlayer(uuid, new CEPlayer(player.getName(), uuid, cooldowns));
@@ -491,11 +491,7 @@ public class CrazyManager {
      * @return The kit as a GKitz object.
      */
     public GKitz getGKitFromName(String kitName) {
-        for (GKitz kit : getGKitz()) {
-            if (kit.getName().equalsIgnoreCase(kitName)) return kit;
-        }
-
-        return null;
+        return this.gkitz.getOrDefault(kitName, null);
     }
 
     /**
@@ -503,7 +499,7 @@ public class CrazyManager {
      * @return All the loaded gkitz.
      */
     public List<GKitz> getGKitz() {
-        return this.gkitz;
+        return this.gkitz.values().stream().toList();
     }
 
     /**
@@ -902,15 +898,15 @@ public class CrazyManager {
 
             for (String option : itemString.split(", ")) {
                 try {
-                    Enchantment enchantment = Methods.getEnchantment(option.split(":")[0]);
+                    Optional<Enchantment> enchantment = Methods.getEnchantment(option.split(":")[0]);
                     CEnchantment cEnchantment = this.bookSettings.getEnchantmentFromName(option.split(":")[0]);
                     String level = option.split(":")[1];
 
-                    if (enchantment != null) {
+                    if (enchantment.isPresent()) {
                         if (level.contains("-")) {
-                            customEnchantments.add("&7" + option.split(":")[0] + " " + level);
+                            customEnchantments.add("<gray>" + option.split(":")[0] + " " + level);
                         } else {
-                            enchantments.put(enchantment, Integer.parseInt(level));
+                            enchantments.put(enchantment.get(), Integer.parseInt(level));
                         }
                     } else if (cEnchantment != null) {
                         customEnchantments.add(cEnchantment.getCustomName() + " " + level);
@@ -918,7 +914,8 @@ public class CrazyManager {
                 } catch (Exception ignore) {}
             }
 
-            itemBuilder.getLore().addAll(0, customEnchantments.stream().map(ColorUtils::legacyTranslateColourCodes).toList());
+            itemBuilder.lore(customEnchantments.stream().toList());
+
             itemBuilder.setEnchantments(enchantments);
 
             items.add(itemBuilder.addKey(DataKeys.random_number.getNamespacedKey(), String.valueOf(Methods.getRandomNumber(0, Integer.MAX_VALUE))).build());

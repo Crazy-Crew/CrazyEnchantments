@@ -1,11 +1,15 @@
 package com.badbones69.crazyenchantments.paper.controllers.settings;
 
+import com.badbones69.crazyenchantments.paper.Methods;
 import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
+import com.ryderbelserion.common.utils.ComponentUtils;
 import com.ryderbelserion.common.utils.RandomUtils;
+import com.ryderbelserion.fusion.api.FusionProvider;
+import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.persistence.PersistentDataContainerView;
@@ -21,6 +25,8 @@ public class ProtectionCrystalSettings {
 
     private final Map<UUID, List<ItemStack>> crystalItems = new HashMap<>();
 
+    private final FusionPaper fusion = (FusionPaper) FusionProvider.api();
+
     private String protectionString;
     private ItemBuilder crystal;
 
@@ -29,7 +35,7 @@ public class ProtectionCrystalSettings {
 
         this.protectionString = config
                 .node("Settings", "ProtectionCrystal", "Protected")
-                .getString("&6Ancient Protection");
+                .getString("<gold>Ancient Protection");
 
         this.crystal = new ItemBuilder()
                 .setMaterial(config
@@ -43,8 +49,8 @@ public class ProtectionCrystalSettings {
                         .getString(""))
                 .setName(config
                         .node("Settings", "ProtectionCrystal", "Name")
-                        .getString("&cError getting name for protection crystals."))
-                .setLore(StringUtils.getStringList(config.node("Settings", "ProtectionCrystal", "Lore")))
+                        .getString("<red>Error getting name for protection crystals."))
+                .lore(StringUtils.getStringList(config.node("Settings", "ProtectionCrystal", "Lore")))
                 .setGlow(config
                         .node("Settings", "ProtectionCrystal", "Glowing")
                         .getBoolean(false));
@@ -146,13 +152,11 @@ public class ProtectionCrystalSettings {
             });
         }
 
-        final List<Component> lore = item.lore();
+        final List<Component> lines = new ArrayList<>(Methods.getLore(item));
 
-        if (lore != null) {
-            lore.removeIf(loreComponent -> ColorUtils.toPlainText(loreComponent).contains(ColorUtils.stripStringColour(this.protectionString)));
+        lines.removeIf(component -> ComponentUtils.plain(component).contains(ComponentUtils.plain(this.fusion.asComponent(this.protectionString))));
 
-            item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
-        }
+        item.setData(DataComponentTypes.LORE, ItemLore.lore().lines(lines).build());
 
         return item;
     }
@@ -163,17 +167,21 @@ public class ProtectionCrystalSettings {
      * @return The new item.
      */
     public final ItemStack addProtection(final ItemStack item) {
-        final List<Component> itemLore = item.lore();
+        if (this.protectionString.isEmpty()) {
+            item.editPersistentDataContainer(container -> container.set(DataKeys.protected_item.getNamespacedKey(), PersistentDataType.BOOLEAN, true));
 
-        List<Component> lore = itemLore != null ? itemLore : new ArrayList<>();
+            this.fusion.log(Level.error, "Cannot add an empty protection string to the ItemStack!");
 
-        item.editPersistentDataContainer(container -> {
-            container.set(DataKeys.protected_item.getNamespacedKey(), PersistentDataType.BOOLEAN, true);
-        });
+            return item;
+        }
 
-        lore.add(ColorUtils.legacyTranslateColourCodes(this.protectionString));
+        final List<Component> lines = new ArrayList<>(Methods.getLore(item));
 
-        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+        lines.add(this.fusion.asComponent(this.protectionString));
+
+        item.editPersistentDataContainer(container -> container.set(DataKeys.protected_item.getNamespacedKey(), PersistentDataType.BOOLEAN, true));
+
+        item.setData(DataComponentTypes.LORE, ItemLore.lore().lines(lines).build());
 
         return item;
     }

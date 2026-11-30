@@ -12,11 +12,9 @@ import com.ryderbelserion.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
 import com.badbones69.crazyenchantments.paper.api.objects.enchants.EnchantmentType;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
-import com.badbones69.crazyenchantments.paper.api.utils.ColorUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.util.ArrayList;
@@ -56,15 +54,15 @@ public class MenuManager {
         final @NotNull CommentedConfigurationNode gkitz = Files.GKITZ.getConfiguration();
 
         player.openInventory(new KitsMenu(player, gkitz.node("Settings", "GUI-Size").getInt(27),
-                gkitz.node("Settings", "Inventory-Name").getString("&8List of all GKitz")).build().getInventory());
+                gkitz.node("Settings", "Inventory-Name").getString("<dark_gray>List of all GKitz")).build().getInventory());
     }
 
     public static void openKitsPreviewMenu(Player player, int slots, GKitz kit) {
-        player.openInventory(new KitsPreviewMenu(player, slots, ColorUtils.toLegacy(kit.getDisplayItem().displayName()), kit).build().getInventory());
+        player.openInventory(new KitsPreviewMenu(player, slots, kit.getDisplayItem().displayName(), kit).build().getInventory());
     }
 
     public static void openInfoMenu(Player player) {
-        player.openInventory(new BaseMenu(player, KitsManager.getInventorySize(), ColorUtils.toLegacy(KitsManager.getInventoryName())).build().getInventory());
+        player.openInventory(new BaseMenu(player, KitsManager.getInventorySize(), KitsManager.getInventoryName()).build().getInventory());
     }
 
     public static void openInfoMenu(Player player, EnchantmentType type) {
@@ -73,7 +71,7 @@ public class MenuManager {
 
         for (int size = enchantments.size() + 1; size > 9; size -= 9) slots += 9;
 
-        player.openInventory(new BaseMenu(player, slots, ColorUtils.toLegacy(KitsManager.getInventoryName())).setEnchantmentType(type).build().getInventory());
+        player.openInventory(new BaseMenu(player, slots, KitsManager.getInventoryName()).setEnchantmentType(type).build().getInventory());
     }
 
     public static void openBlackSmithMenu(Player player) {
@@ -81,6 +79,6 @@ public class MenuManager {
     }
 
     public static void openTinkererMenu(Player player) {
-        player.openInventory(new TinkererMenu(player, 54, Files.TINKER.getConfiguration().node("Settings", "GUIName").getString("&7&lThe &4&lCrazy &c&lTinkerer")).build().getInventory());
+        player.openInventory(new TinkererMenu(player, 54, Files.TINKER.getConfiguration().node("Settings", "GUIName").getString("<gray><b>The <dark_red><b>Crazy <red><b>Tinkerer")).build().getInventory());
     }
 }
