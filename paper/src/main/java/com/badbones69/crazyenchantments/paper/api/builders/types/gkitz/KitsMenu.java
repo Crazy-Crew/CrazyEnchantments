@@ -11,6 +11,7 @@ import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
+import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
@@ -68,7 +69,9 @@ public class KitsMenu extends InventoryBuilder {
                         continue;
                     }
 
-                    lore.add(component.replaceText(text -> text.match(".*%(day|hour|minute|second)%.*").replacement(String.valueOf(gkitCooldown.getCoolDownLeft())))); //todo() test this
+                    lore.add(component.replaceText(builder -> {
+                        builder.match(".*%(day|hour|minute|second)%.*").replacement(function -> function.content(this.fusion.replacePlaceholders(function.content(), gkitCooldown.getCoolDownLeft())));
+                    }));
                 }
 
                 displayItem.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());

@@ -296,7 +296,7 @@ public class ScrollListener implements Listener {
     private List<Component> stripLore(List<Component> lore, List<CEnchantment> enchantments) {
         final List<Component> safe = new ArrayList<>(lore);
 
-        safe.removeIf(component -> component.replaceText(builder -> builder.match(" ").replacement("")).equals(Component.empty())); //todo() test this
+        safe.removeIf(component -> component.replaceText(builder -> builder.matchLiteral(" ").replacement("")).equals(Component.empty())); //todo() test this
 
         enchantments.forEach(enchant -> lore.removeIf(component -> ComponentUtils.plain(component).contains(ComponentUtils.plain(this.fusion.asComponent(enchant.getCustomName())))));
 
@@ -342,7 +342,7 @@ public class ScrollListener implements Listener {
 
             final String amount = String.valueOf(this.items.isCountVanillaEnchantments() ? newEnchantmentOrder.size() + item.getEnchantments().size() : newEnchantmentOrder.size());
 
-            item.setData(DataComponentTypes.ITEM_NAME, name.replaceText(builder -> builder.match("%Amount%").match("%amount%").replacement(amount))); //todo() test this
+            item.setData(DataComponentTypes.ITEM_NAME, name.replaceText(builder -> builder.matchLiteral("%Amount%").matchLiteral("%amount%").replacement(amount))); //todo() test this
         }
     }
 
