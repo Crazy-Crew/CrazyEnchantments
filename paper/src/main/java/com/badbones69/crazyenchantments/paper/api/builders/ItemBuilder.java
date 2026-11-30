@@ -501,7 +501,7 @@ public class ItemBuilder {
         final Component component = getUpdatedName(player);
 
         if (!component.equals(Component.empty())) {
-            item.setData(DataComponentTypes.CUSTOM_NAME, component);
+            item.setData(DataComponentTypes.ITEM_NAME, component);
         }
 
         final List<Component> lore = getUpdatedLore(player);
