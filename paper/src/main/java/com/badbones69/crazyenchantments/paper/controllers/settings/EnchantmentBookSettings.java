@@ -267,7 +267,20 @@ public class EnchantmentBookSettings {
      */
     @NotNull
     public Map<CEnchantment, Integer> getEnchantments(@Nullable final ItemStack item) {
-        if (item == null) return Collections.emptyMap();
+        return getEnchantments(item, false);
+    }
+
+    /**
+     * Note: If the enchantment is not active it will not be added to the Map.
+     * @param item Item you want to get the enchantments from.
+     * @param fetchAll Fetches all enchants regardless if enabled or not
+     * @return A Map of all enchantments and their levels on the item.
+     */
+    @NotNull
+    public Map<CEnchantment, Integer> getEnchantments(@Nullable final ItemStack item, final boolean fetchAll) {
+        if (item == null) {
+            return Collections.emptyMap();
+        }
 
         final PersistentDataContainerView view = item.getPersistentDataContainer();
 
@@ -275,16 +288,26 @@ public class EnchantmentBookSettings {
 
         final String data = view.get(DataKeys.enchantments.getNamespacedKey(), PersistentDataType.STRING);
 
-        if (data == null) return Collections.emptyMap();
+        if (data == null) {
+            return Collections.emptyMap();
+        }
 
         final Enchant enchants = Methods.getGson().fromJson(data, Enchant.class);
 
-        if (enchants.isEmpty()) return Collections.emptyMap();
+        if (enchants.isEmpty()) {
+            return Collections.emptyMap();
+        }
 
         for (final CEnchantment enchantment : getRegisteredEnchantments()) {
-            if (!enchantment.isActivated()) continue;
+            final String name = enchantment.getName();
 
-            if (enchants.hasEnchantment(enchantment.getName())) enchantments.put(enchantment, enchants.getLevel(enchantment.getName()));
+            if (!fetchAll && !enchantment.isActivated()) { // if fetch all is false, and the enchant is not activated. continue
+                continue;
+            }
+
+            if (enchants.hasEnchantment(name)) {
+                enchantments.put(enchantment, enchants.getLevel(name));
+            }
         }
 
         return enchantments;
