@@ -3,7 +3,7 @@
 <center><div align="center">
 
 [![][discord-shield]][discord-url]
-[![][codefactor-shield]][codefactor-url]]
+[![][codefactor-shield]][codefactor-url]
 [![][contributors-shield]][contributors-url]
 [![][forks-shield]][forks-url]
 [![][stars-shield]][stars-url]
@@ -23,7 +23,7 @@ Become a supporter @ [Kofi](https://ko-fi.com/ryderbelserion)<br>
 
 </div></center>
 
-![Support Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/repositories/crazyenchantments/banner/webp/features.webp)<br>
+![Features Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/repositories/crazyenchantments/banner/webp/features-1250.webp)<br>
 - 80+ enchantments for swords, axes, pickaxes and so on.
 - Built in shop to purchase enchantments, scrolls, or success/destroy dust with support for exp or economy plugins.
 - Change the order of enchantments applied to an item using the transmog scroll.
@@ -38,13 +38,13 @@ Become a supporter @ [Kofi](https://ko-fi.com/ryderbelserion)<br>
 - Support for multiple claim or protection plugins such as WorldGuard or GriefPrevention.
 - *and much more! I can't list everything.*
 
-![Support Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/repositories/crazyenchantments/banner/webp/support.webp)<br>
+![Support Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/repositories/crazyenchantments/banner/webp/support-1250.webp)<br>
 Submit feedback or issues here via [github issues](https://github.com/Crazy-Crew/CrazyEnchantments/issues), or visit our discord in the channel [#crazy-enchantments](https://discord.com/channels/182615261403283459/196107873397374976) to share your wonderful thoughts!
 
 ### Support Checklist
 - Describe your issue in detail as best as you can.
 - Screenshot, or include output of server version. (/version)
-- Include the version of the plugin you are running. (found in the versions tab)
+- Include the version of the plugin you are running. (found in the versions tab, or via /crazyenchantments version)
 - Upload any errors and relevant files through https://mclo.gs/ and copy the link to send to us.
 
 ### Plugin Statistics
