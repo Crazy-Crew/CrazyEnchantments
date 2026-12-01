@@ -13,6 +13,7 @@ jobs:
     uses: Crazy-Crew/.github/.github/workflows/build.yml@main
 
     with:
+      webhook_toggle: true
       status: "release"
 
     secrets:

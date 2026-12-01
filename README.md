@@ -1,78 +1,54 @@
-<center><div align="center">
-
 ![CrazyEnchantments](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/repositories/crazyenchantments/banner/webp/banner.webp)
 
+<center><div align="center">
+
+[![][discord-shield]][discord-url]
+[![][codefactor-shield]][codefactor-url]]
 [![][contributors-shield]][contributors-url]
 [![][forks-shield]][forks-url]
 [![][stars-shield]][stars-url]
 [![][issues-shield]][issues-url]
 [![][license-shield]][license-url]
 
-<big>**Adds over 80 unique enchantments to your server and more!**</big>
+### Useful Links
+**Documentation**<br>
+https://docs.crazycrew.us/mods/crazyenchantments/<br>
+**Commands & Permissions**<br>
+https://docs.crazycrew.us/mods/crazyenchantments/commands/permissions/<br>
+**API Documentation**<br>
+[CrazyEnchantments API](https://docs.crazycrew.us/mods/crazyenchantments/guides/api/intro/)<br>
+**Buy me a coffee**<br>
+Do you enjoy using CrazyEnchantments and would like to feed my addictions?<br>
+Become a supporter @ [Kofi](https://ko-fi.com/ryderbelserion)<br>
 
-<big>**Quick Links**</big><br>
-[Request Features](https://github.com/Crazy-Crew/CrazyEnchantments/issues)<br>
-[Documentation](https://docs.crazycrew.us/mods/crazyenchantments/)<br>
-[Developer API](https://docs.crazycrew.us/mods/crazyenchantments/guides/api/intro/)<br>
-[Report Bugs](https://github.com/Crazy-Crew/CrazyEnchantments/issues)<br>
-[Trello Board](https://trello.com/b/AJvEmcbL/crazyenchantments)
+</div></center>
 
-<big>Supported Platforms</big><br>
-[![paper software](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/compact-minimal/supported/paper_vector.svg)](https://papermc.io/)
-[![purpur software](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/compact-minimal/supported/purpur_vector.svg)](https://purpurmc.org/)
+![Support Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/repositories/crazyenchantments/banner/webp/features.webp)<br>
+- 80+ enchantments for swords, axes, pickaxes and so on.
+- Built in shop to purchase enchantments, scrolls, or success/destroy dust with support for exp or economy plugins.
+- Change the order of enchantments applied to an item using the transmog scroll.
+- Enchantment books have a success/destroy chance.
+- Restrict enchantments to only work on specific pieces of armor or weapons.
+- Recycle old enchantment books using /tinker which gives success/destroy rust.
+- Combine enchantments using /blacksmith.
+- Customize enchantment limits per player using permissions or through the config.yml
+- Failing to apply enchantments can reduce the amount of enchantments an item supports.
+- Ability to protect items from being destroyed when enchantments fail, or lost when a player dies.
+- Internal kit management to create kits with custom enchantment support.
+- Support for multiple claim or protection plugins such as WorldGuard or GriefPrevention.
+- *and much more! I can't list everything.*
 
-[![Partnered with ApexHosting](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/partners/apex-banner-transparent.webp)](https://billing.apexminecrafthosting.com/aff.php?aff=5511)
+![Support Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/repositories/crazyenchantments/banner/webp/support.webp)<br>
+Submit feedback or issues here via [github issues](https://github.com/Crazy-Crew/CrazyEnchantments/issues), or visit our discord in the channel [#crazy-enchantments](https://discord.com/channels/182615261403283459/196107873397374976) to share your wonderful thoughts!
 
-<big>**Initial Plugin Setup**</big><br>
-CrazyEnchantments as first install will come with `config.yml`, `Gkitz.yml`, `HeadMap.yml`, `Messages.yml`, `Tinker.yml`, `Enchantments.yml`, `Enchantment-Types.yml`
+### Support Checklist
+- Describe your issue in detail as best as you can.
+- Screenshot, or include output of server version. (/version)
+- Include the version of the plugin you are running. (found in the versions tab)
+- Upload any errors and relevant files through https://mclo.gs/ and copy the link to send to us.
 
-`Enchantments.yml` and `Enchantment-Types.yml` handles how the enchantments look and function in the game.
-
-`Gkitz.yml` are a similar system to Essentials /kit, but with support for Custom Enchantments.
-
-`Tinker.yml` is for /tinkerer, which allows you to recycle enchanted items.
-
-`config.yml`, `Messages.yml` and `HeadMap.yml` allow to configure other aspects of the plugin.
-
-Simply edit these files, most options you need are in these files described with comments, After any changes. Run the command /crazyenchantments reload!
-
-![Features Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/crazyenchantments/banner/webp/features.webp)<br>
-**80+ enchantments to pick from!**<br>
-**A mountain of customization.**<br>
-**Black/white scrolls.**<br>
-**Destroy/success rates on books.**<br>
-**Enchantment categories.**<br>
-**A shop with multi currency support**<br>
-**A way to limit enchantments on items.**<br>
-**Magical Dust.**<br>
-**Black Smith.**<br>
-**Lost Books.**<br>
-**GKitz.**<br>
-**Enchantment scramblers.**<br>
-**Tinkerer with xp scaling.**<br>
-**And more!**<br>
-
-![Support Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/crazyenchantments/banner/webp/support.webp)<br>
-Are you confused about something? Hop by the Discord and you might just get an answer!<br>
-Please head to [crazy-enchantments](https://discord.com/channels/182615261403283459/196107873397374976) with your question and do not cross post.<br>
-
-<details>
-<summary>Support Checklist</summary>
-
-Please check to make sure that your question wasn't asked before, You can use `Ctrl+F` on Discord to look for past conversations.<br>
-Describe your issue in detail, Don't just make it a bread crumb trail that has to be questioned out of you.<br>
-Plugin Version i.e. `CrazyEnchantments 3.3` **LATEST DOES NOT COUNT**<br>
-Server Version & Server Type i.e. `Paper 1.21.1` or `Purpur 1.21.1` **LATEST DOES NOT COUNT**<br>
-Send any console errors or files you have through https://mclo.gs/ - (We don't own the website, You have to copy the link and send it.)<br>
-
-</details>
-
-<!--[![Discord](https://discord.com/api/guilds/182615261403283459/widget.png?style=banner2)](https://discord.gg/badbones-s-live-chat-182615261403283459)<br>-->
-[![Discord Invite Button](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg)](https://discord.gg/badbones-s-live-chat-182615261403283459)
-</div>
-
-![CrazyEnchantments Statistics](https://bstats.org/signatures/bukkit/CrazyEnchantments.svg)
-</center>
+### Plugin Statistics
+[![bStats Graph Data](https://bstats.org/signatures/bukkit/CrazyEnchantments.svg)](https://bstats.org/plugin/bukkit/CrazyEnchantments)
 
 [contributors-shield]: https://img.shields.io/github/contributors-anon/Crazy-Crew/CrazyEnchantments.svg?style=flat&logo=appveyor
 [contributors-url]: https://github.com/Crazy-Crew/CrazyEnchantments/graphs/contributors
@@ -84,3 +60,7 @@ Send any console errors or files you have through https://mclo.gs/ - (We don't o
 [issues-url]: https://github.com/Crazy-Crew/CrazyEnchantments/issues
 [license-shield]: https://img.shields.io/github/license/Crazy-Crew/CrazyEnchantments.svg?style=flat&logo=appveyor
 [license-url]: https://github.com/Crazy-Crew/CrazyEnchantments/blob/main/LICENSE
+[discord-shield]: https://img.shields.io/discord/182615261403283459.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2
+[discord-url]: https://discord.gg/badbones-s-live-chat-182615261403283459
+[codefactor-shield]: https://www.codefactor.io/repository/github/crazy-crew/crazyenchantments/badge
+[codefactor-url]: https://www.codefactor.io/repository/github/crazy-crew/crazyenchantments

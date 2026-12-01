@@ -62,7 +62,7 @@ val result: String = if (lines.length > 1024) {
 feather {
     targetDirectory = rootProject.rootDir.toPath()
 
-    val origin = git.getNewestCommit(rootProject.property("repository_owner").toString(),rootProject.name, git.utils.getRemoteCommitHash())
+    val origin = git.getNewestCommit(rootProject.property("repository_owner").toString(), rootProject.name, git.utils.getRemoteCommitHash())
 
     discord {
         webhook {
