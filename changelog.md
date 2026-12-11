@@ -9,3 +9,4 @@
 - HellForged only repairing one item at a time when it was on several worn or held items.
 - Nursery, Implants and Commander not working on armor worn above an enchanted piece without Angel.
 - `Chance-System.Base` in Enchantments.yml being replaced by `Increase`, and `Increase` not being applied.
+- `/ce migrate legacy_to_minimessage` only converting Messages.yml, the locale files and the prefix. It now also converts config.yml, Enchantments.yml, Enchantment-Types.yml, GKitz.yml and Tinker.yml, keeps their comments, saves each original as `<file>.legacy-backup` and reloads the plugin.
