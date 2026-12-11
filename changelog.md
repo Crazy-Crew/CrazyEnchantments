@@ -5,3 +5,5 @@
 
 **Fixes**
 - Issue where lore was not being added to custom enchant books.
+- HellForged not repairing held items, or any item, while the player wore enchanted armor without Angel.
+- HellForged only repairing one item at a time when it was on several worn or held items.

@@ -100,8 +100,23 @@ public class EnchantUtils {
     }
 
     public static boolean isMoveEventActive(CEnchantments enchant, Player player, Map<CEnchantment, Integer> enchants) {
-        if (!isActive(player, enchant, enchants)) return false;
+        return isMoveEventChance(enchant, player, enchants) && isMoveEventOffCooldown(enchant, player);
+    }
 
+    /**
+     * Checks everything {@link #isMoveEventActive} does except the player's cooldown, for an enchant that can be on
+     * several of a player's items at once.
+     */
+    public static boolean isMoveEventChance(CEnchantments enchant, Player player, Map<CEnchantment, Integer> enchants) {
+        return isActive(player, enchant, enchants);
+    }
+
+    /**
+     * Starts the player's one-second cooldown for the enchant.
+     *
+     * @return true if the enchant was not already on cooldown
+     */
+    public static boolean isMoveEventOffCooldown(CEnchantments enchant, Player player) {
         final Optional<CEPlayer> cePlayer = crazyManager.getCEPlayer(player.getUniqueId());
 
         return cePlayer.filter(value -> !value.onEnchantCooldown(enchant, 20)).isPresent();
