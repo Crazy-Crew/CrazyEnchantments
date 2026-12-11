@@ -41,7 +41,7 @@ public class ArmorProcessor extends PoolProcessor {
             try {
                 process(id);
             } catch (final Exception exception) {
-                this.fusion.log(Level.warn, "Failed to process the movement enchantments of %s: %s", id, exception);
+                this.plugin.getComponentLogger().warn("Failed to process the movement enchantments of {}", id, exception);
             }
         });
     }
@@ -51,7 +51,7 @@ public class ArmorProcessor extends PoolProcessor {
 
         if (player == null) return;
 
-        // Every worn and held item whose HellForged chance passed this move, with its level.
+        // Every damaged worn and held item whose HellForged chance passed this move, with its level.
         final Map<ItemStack, Integer> repairs = new IdentityHashMap<>();
 
         for (final ItemStack armor : Objects.requireNonNull(player.getEquipment()).getArmorContents()) {
@@ -79,19 +79,13 @@ public class ArmorProcessor extends PoolProcessor {
 
             checkAngel(armor, player, enchantments);
 
-            if (EnchantUtils.isMoveEventChance(CEnchantments.HELLFORGED, player, enchantments)) {
-                repairs.put(armor, enchantments.get(CEnchantments.HELLFORGED.getEnchantment()));
-            }
+            addHellForgeRepair(player, armor, enchantments, repairs);
         }
 
         PlayerInventory inv = player.getInventory();
 
         for (final ItemStack held : List.of(inv.getItemInMainHand(), inv.getItemInOffHand())) {
-            final Map<CEnchantment, Integer> enchantments = this.bookSettings.getEnchantments(held);
-
-            if (EnchantUtils.isMoveEventChance(CEnchantments.HELLFORGED, player, enchantments)) {
-                repairs.put(held, enchantments.get(CEnchantments.HELLFORGED.getEnchantment()));
-            }
+            addHellForgeRepair(player, held, this.bookSettings.getEnchantments(held), repairs);
         }
 
         useHellForge(player, repairs);
@@ -197,9 +191,19 @@ public class ArmorProcessor extends PoolProcessor {
         }.runNextTick();
     }
 
+    /** Adds {@code item} with its HellForged level to {@code repairs} if it is damaged and its chance passes. */
+    private void addHellForgeRepair(Player player, ItemStack item, Map<CEnchantment, Integer> enchantments,
+                                    Map<ItemStack, Integer> repairs) {
+        if (enchantments.isEmpty() || Methods.getDurability(item) <= 0) return;
+
+        if (EnchantUtils.isMoveEventChance(CEnchantments.HELLFORGED, player, enchantments)) {
+            repairs.put(item, enchantments.get(CEnchantments.HELLFORGED.getEnchantment()));
+        }
+    }
+
     /**
      * Repairs every item in {@code repairs} by its HellForged level. The player's HellForged cooldown is taken once
-     * for all of them, so one item does not keep the others from repairing.
+     * for all of them.
      */
     private void useHellForge(Player player, Map<ItemStack, Integer> repairs) {
         if (repairs.isEmpty() || !EnchantUtils.isMoveEventOffCooldown(CEnchantments.HELLFORGED, player)) return;

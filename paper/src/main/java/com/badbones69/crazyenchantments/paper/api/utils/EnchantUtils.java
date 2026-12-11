@@ -104,8 +104,7 @@ public class EnchantUtils {
     }
 
     /**
-     * Checks everything {@link #isMoveEventActive} does except the player's cooldown, for an enchant that can be on
-     * several of a player's items at once.
+     * Checks everything {@link #isMoveEventActive} does except the player's cooldown.
      */
     public static boolean isMoveEventChance(CEnchantments enchant, Player player, Map<CEnchantment, Integer> enchants) {
         return isActive(player, enchant, enchants);
