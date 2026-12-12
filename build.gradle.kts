@@ -2,24 +2,55 @@ import utils.convertList
 import utils.updateMarkdown
 
 plugins {
+    id("xyz.jpenilla.run-paper")
     id("modrinth-plugin")
     id("hangar-plugin")
 
-    `java-plugin`
+    `shadow-plugin`
 }
 
 val git = feather.builder
 
-// https://github.com/granny/Pl3xMap/blob/0547bbba3f0b7468db17983412e95bf59a1a0b7d/build.gradle.kts#L10
 tasks {
-    jar {
-        val plugins = subprojects.map { task -> task.tasks.named<Jar>("jar") }
+    shadowJar {
+        val plugins = subprojects.map { project -> project.tasks.shadowJar }
 
         dependsOn(plugins)
 
-        plugins.forEach { jar ->
-            from(zipTree(jar.flatMap { it.archiveFile })) { exclude("META-INF/MANIFEST.MF") }
+        plugins.forEach { plugin ->
+            from(zipTree(plugin.flatMap { project -> project.archiveFile })) { exclude("META-INF/MANIFEST.MF") }
         }
+
+        listOf(
+            "com.ryderbelserion.fusion",
+
+            "io.leangen.geantyref",
+
+            "dev.triumphteam.cmd",
+            "org.spongepowered",
+
+            "org.jspecify",
+
+            "org.bstats",
+            "org.yaml"
+        ).forEach {
+            relocate(it, "libs.$it")
+        }
+    }
+
+    runPaper.folia.registerTask()
+
+    runServer {
+        jvmArgs("-Dnet.kyori.ansi.colorLevel=truecolor")
+        jvmArgs("-Dcom.mojang.eula.agree=true")
+
+        defaultCharacterEncoding = Charsets.UTF_8.name()
+
+        minecraftVersion(libs.versions.minecraft.get())
+
+        pluginJars.setFrom(rootProject.tasks.jar)
+
+        runDirectory(rootDir.resolve("run").resolve("paper"))
     }
 }
 

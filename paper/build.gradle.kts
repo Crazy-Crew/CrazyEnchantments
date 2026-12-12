@@ -64,8 +64,8 @@ dependencies {
 
     implementation(libs.metrics)
 
-    implementation(project(":common"))
-    
+    compileOnly(project(":common"))
+
     compileOnly(libs.vault) {
         exclude("org.bukkit", "bukkit")
     }
@@ -82,27 +82,6 @@ dependencies {
 }
 
 tasks {
-    build {
-        dependsOn(shadowJar)
-    }
-
-    shadowJar {
-        listOf(
-            "com.ryderbelserion.fusion",
-            "com.google.errorprone",
-            "io.leangen.geantyref",
-            "dev.triumphteam.cmd",
-            "org.spongepowered",
-            "com.google.gson",
-            "org.jspecify",
-            "org.bstats",
-            "org.yaml",
-            "ch.jalu"
-        ).forEach {
-            relocate(it, "libs.$it")
-        }
-    }
-
     configurations.all { //todo() FIX ME later, fucking forced dependencies, give me a fucking break
         resolutionStrategy {
             force("org.apache.logging.log4j:log4j-bom:2.24.1")
@@ -110,16 +89,5 @@ tasks {
             force("com.google.code.gson:gson:2.11.0")
             force("it.unimi.dsi:fastutil:8.5.15")
         }
-    }
-
-    runPaper.folia.registerTask()
-
-    runServer {
-        jvmArgs("-Dnet.kyori.ansi.colorLevel=truecolor")
-        jvmArgs("-Dcom.mojang.eula.agree=true")
-
-        defaultCharacterEncoding = Charsets.UTF_8.name()
-
-        minecraftVersion(libs.versions.minecraft.get())
     }
 }

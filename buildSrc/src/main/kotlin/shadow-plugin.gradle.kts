@@ -8,5 +8,11 @@ tasks {
         archiveClassifier.set("")
 
         exclude("META-INF/**")
+
+        mergeServiceFiles()
+    }
+
+    build {
+        dependsOn(shadowJar)
     }
 }

@@ -1,12 +1,8 @@
 plugins {
-    `java-plugin`
+    `shadow-plugin`
 }
 
 project.group = "${rootProject.group}.core"
-
-repositories {
-
-}
 
 dependencies {
     compileOnly(libs.bundles.adventure)
