@@ -41,7 +41,7 @@ public class ArmorProcessor extends PoolProcessor {
             try {
                 process(id);
             } catch (final Exception exception) {
-                this.plugin.getComponentLogger().warn("Failed to process the movement enchantments of {}", id, exception);
+                this.fusion.log(true, Level.warn, "Failed to process the movement enchantments of %s", exception, id);
             }
         });
     }
