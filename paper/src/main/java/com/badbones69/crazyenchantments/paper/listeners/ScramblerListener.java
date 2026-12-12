@@ -8,9 +8,10 @@ import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.ryderbelserion.common.api.enums.messages.Messages;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
+import com.ryderbelserion.fusion.api.enums.Level;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.Server;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -41,7 +42,7 @@ public class ScramblerListener implements Listener {
 
     private final EnchantmentBookSettings bookSettings = this.platform.getBookSettings();
 
-    private final ComponentLogger logger = this.plugin.getComponentLogger();
+    private final FusionPaper fusion = this.platform.getFusion();
 
     private final Map<UUID, ScheduledTask> roll = new HashMap<>();
 
@@ -113,7 +114,7 @@ public class ScramblerListener implements Listener {
 
                             Methods.addItemToInventory(player, clone);
                         } else {
-                            logger.error("The item at slot 13 is null, We cannot continue!");
+                            fusion.log(true, Level.error, "<red>The item at slot 13 is null, We cannot continue!");
                         }
 
                     } else if (this.time > 60) { // Just in case the cancel fails.
