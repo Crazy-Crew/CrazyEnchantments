@@ -45,14 +45,14 @@ triumph-cmds = "2.1.0" # https://github.com/TriumphTeam/triumph-cmds
 ## Metrics API
 bStats = "3.2.1" # https://github.com/Bastian/bStats
 ## Fusion API
-fusion = "4.53.2" # https://github.com/ryderbelserion/Fusion
+fusion = "4.77.0" # https://github.com/ryderbelserion/Fusion
 ## Database API
 hikari = "7.1.0" # https://github.com/brettwooldridge/HikariCP
 
 ## Gradle Plugins
 fix-javadoc = "1.19" # https://github.com/mfnalex/gradle-fix-javadoc-plugin
 minotaur = "2.10.0" # https://github.com/modrinth/minotaur
-feather = "0.10.0" # https://github.com/ryderbelserion/Feather
+feather = "0.11.0" # https://github.com/ryderbelserion/Feather
 hangar = "0.1.4" # https://github.com/HangarMC/hangar-publish-plugin
 shadow = "9.6.1" # https://github.com/GradleUp/shadow
 
@@ -116,7 +116,7 @@ triumph-cmds = { module = "dev.triumphteam:triumph-cmds-bukkit-api", version.ref
 
 # https://github.com/ryderbelserion/Fusion
 fusion-paper = { module = "com.ryderbelserion.fusion:fusion-paper", version.ref = "fusion" }
-fusion-kyori = { module = "com.ryderbelserion.fusion:fusion-kyori", version.ref = "fusion" }
+fusion-core = { module = "com.ryderbelserion.fusion:fusion-core", version.ref = "fusion" }
 
 ## Plot Plugins
 informative-annotations = { group = "com.intellectualsites.informative-annotations", name = "informative-annotations", version = "1.6" }

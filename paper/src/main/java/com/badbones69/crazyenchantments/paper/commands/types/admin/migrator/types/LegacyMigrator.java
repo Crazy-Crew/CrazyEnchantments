@@ -7,7 +7,7 @@ import com.ryderbelserion.common.api.enums.messages.Messages;
 import com.ryderbelserion.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
-import com.ryderbelserion.fusion.kyori.utils.AdvUtils;
+import com.ryderbelserion.fusion.paper.utils.ColorUtils;
 import org.bukkit.command.CommandSender;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
@@ -35,11 +35,11 @@ public class LegacyMigrator extends IMigrator {
         this.messageRegistry.init(action -> {
             for (final Path path : paths) {
                 this.fileManager.getYamlFile(path).ifPresentOrElse(customFile -> {
-                    final String fileName = customFile.getFileName();
+                    final String fileName = customFile.getName();
 
                     final FusionKey key = FusionKey.key(namespace, fileName.equalsIgnoreCase("Messages.yml") ? "default" : fileName.toLowerCase());
 
-                    final CommentedConfigurationNode configuration = customFile.getConfiguration();
+                    final CommentedConfigurationNode configuration = customFile.getConfig();
 
                     for (final Messages message : Messages.values()) {
                         message.migrateKey(action, configuration, key);
@@ -62,7 +62,7 @@ public class LegacyMigrator extends IMigrator {
             ConfigUtils.setNode(
                     configuration,
                     String.class,
-                    AdvUtils.convert(configuration.node("Settings", "Prefix").getString("<dark_gray>[<green>CrazyEnchantments<dark_gray>]: "), true),
+                    ColorUtils.convert(configuration.node("Settings", "Prefix").getString("<dark_gray>[<green>CrazyEnchantments<dark_gray>]: "), true),
                     "Settings", "Prefix"
             );
 

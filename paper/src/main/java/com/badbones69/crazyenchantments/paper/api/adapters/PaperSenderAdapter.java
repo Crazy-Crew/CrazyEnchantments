@@ -5,7 +5,7 @@ import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.ryderbelserion.common.api.sender.ISenderAdapter;
 import com.ryderbelserion.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
-import com.ryderbelserion.fusion.core.api.registry.message.MessageRegistry;
+import com.ryderbelserion.fusion.core.registry.locale.MessageRegistry;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;

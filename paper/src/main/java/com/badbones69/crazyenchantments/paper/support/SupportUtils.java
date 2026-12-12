@@ -12,7 +12,6 @@ import com.badbones69.crazyenchantments.paper.support.api.interfaces.CropSupport
 import com.badbones69.crazyenchantments.paper.support.api.interfaces.TerritorySupport;
 import com.badbones69.crazyenchantments.paper.support.claim.lands.LandsImpl;
 import com.badbones69.crazyenchantments.paper.support.claim.plotsquared.PlotSquaredImpl;
-//import com.badbones69.crazyenchantments.paper.support.claim.towny.TownyImpl;
 import com.badbones69.crazyenchantments.paper.support.factions.uuid.FactionsUUIDImpl;
 import com.badbones69.crazyenchantments.paper.support.parties.mcmmo.McMMOImpl;
 import com.badbones69.crazyenchantments.paper.support.protection.griefprevention.GriefPreventionImpl;
@@ -21,7 +20,7 @@ import com.badbones69.crazyenchantments.paper.support.skyblock.superor.SuperiorS
 import com.badbones69.crazyenchantments.paper.support.vanish.GenericVanishSupport;
 import com.badbones69.crazyenchantments.paper.support.vanish.plugins.EssentialsSupport;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
-import com.ryderbelserion.fusion.core.mods.ModRegistry;
+import com.ryderbelserion.fusion.core.registry.mods.ModRegistry;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -31,7 +30,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicesManager;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.NullMarked;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.util.Collection;

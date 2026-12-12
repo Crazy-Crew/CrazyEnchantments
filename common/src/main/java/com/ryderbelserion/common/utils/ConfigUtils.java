@@ -3,13 +3,13 @@ package com.ryderbelserion.common.utils;
 import com.ryderbelserion.common.api.enums.Files;
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.api.enums.Level;
-import com.ryderbelserion.fusion.kyori.FusionKyori;
+import com.ryderbelserion.fusion.core.FusionCore;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 
 public class ConfigUtils {
 
-    private static final FusionKyori fusion = (FusionKyori) FusionProvider.api();
+    private static final FusionCore fusion = FusionProvider.api();
 
     public static CommentedConfigurationNode getNode(final CommentedConfigurationNode parent, final String path) {
         return parent.node(getString(path));

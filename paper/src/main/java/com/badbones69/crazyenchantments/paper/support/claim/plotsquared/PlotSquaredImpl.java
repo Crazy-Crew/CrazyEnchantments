@@ -1,7 +1,7 @@
 package com.badbones69.crazyenchantments.paper.support.claim.plotsquared;
 
 import com.badbones69.crazyenchantments.paper.api.constants.Support;
-import com.ryderbelserion.fusion.core.mods.objects.Mod;
+import com.ryderbelserion.fusion.core.registry.mods.objects.Mod;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked

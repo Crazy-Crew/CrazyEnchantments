@@ -5,15 +5,16 @@ import com.ryderbelserion.common.api.enums.messages.Messages;
 import com.ryderbelserion.common.api.sender.ISenderAdapter;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
+import com.ryderbelserion.fusion.core.FusionCore;
 import com.ryderbelserion.fusion.files.FileManager;
-import com.ryderbelserion.fusion.kyori.FusionKyori;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
+
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
-public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionKyori<S>> {
+public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
     public static final UUID CONSOLE_UUID = new UUID(0, 0);
     public static final String CONSOLE_NAME = "Console";
@@ -39,11 +40,11 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionKyori<S>> {
         this.fusion.getMessageRegistry().init(action -> {
             for (final Path path : paths) {
                 this.fileManager.getYamlFile(path).ifPresentOrElse(customFile -> {
-                    final String fileName = customFile.getFileName();
+                    final String fileName = customFile.getName();
 
                     final FusionKey key = FusionKey.key(namespace, fileName.equalsIgnoreCase("Messages.yml") ? "default" : fileName.toLowerCase());
 
-                    final CommentedConfigurationNode configuration = customFile.getConfiguration();
+                    final CommentedConfigurationNode configuration = customFile.getConfig();
 
                     for (final Messages message : Messages.values()) {
                         message.addKey(action, configuration, key);
@@ -56,7 +57,7 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionKyori<S>> {
     public void init() {
         this.fusion.init().post();
 
-        this.fileManager = this.fusion.getFileManager();
+        this.fileManager = this.fusion.getFileRegistry();
 
         EnchantmentProvider.register(this);
     }

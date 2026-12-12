@@ -5,7 +5,7 @@ import com.ryderbelserion.common.api.EnchantmentProvider;
 import com.ryderbelserion.fusion.api.exceptions.FusionException;
 import com.ryderbelserion.fusion.files.FileManager;
 import com.ryderbelserion.fusion.files.enums.FileType;
-import com.ryderbelserion.fusion.files.types.configurate.YamlCustomFile;
+import com.ryderbelserion.fusion.files.types.YamlCustomFile;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.nio.file.Path;
@@ -56,7 +56,7 @@ public enum Files {
     }
 
     public @NonNull final CommentedConfigurationNode getConfiguration() {
-        return getYamlCustomFile().getConfiguration();
+        return getYamlCustomFile().getConfig();
     }
 
     public @NonNull final FileType getFileType() {

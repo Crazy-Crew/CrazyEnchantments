@@ -4,15 +4,15 @@ import com.ryderbelserion.common.CrazyEnchantmentsPlugin;
 import com.ryderbelserion.common.api.EnchantmentProvider;
 import com.ryderbelserion.common.api.sender.ISenderAdapter;
 import com.ryderbelserion.common.utils.ConfigUtils;
+import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
-import com.ryderbelserion.fusion.core.api.registry.message.MessageRegistry;
-import com.ryderbelserion.fusion.core.api.registry.message.adapter.YamlMessageAdapter;
+import com.ryderbelserion.fusion.core.FusionCore;
+import com.ryderbelserion.fusion.core.registry.locale.MessageRegistry;
+import com.ryderbelserion.fusion.core.registry.locale.adapter.YamlMessageAdapter;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
-import com.ryderbelserion.fusion.kyori.utils.AdvUtils;
 import net.kyori.adventure.audience.Audience;
 import org.jspecify.annotations.NullMarked;
 import org.spongepowered.configurate.CommentedConfigurationNode;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -184,6 +184,8 @@ public enum Messages {
 
     private final CrazyEnchantmentsPlugin plugin = EnchantmentProvider.api();
 
+    private final FusionCore fusion = FusionProvider.api();
+
     private final ISenderAdapter senderAdapter = this.plugin.getSenderAdapter();
 
     private final String defaultValue;
@@ -224,12 +226,12 @@ public enum Messages {
             final List<String> lines = new ArrayList<>();
 
             for (final String line : value.split("\n")) {
-                lines.add(AdvUtils.convert(line.startsWith("{prefix}") ? line : "{prefix}%s".formatted(line), true));
+                lines.add(this.fusion.convert(line.startsWith("{prefix}") ? line : "{prefix}%s".formatted(line), true));
             }
 
             ConfigUtils.setNode(configuration, List.class, lines, this.path);
         } else {
-            ConfigUtils.setNode(configuration, String.class, AdvUtils.convert(value.startsWith("{prefix}") ? value : "{prefix}%s".formatted(value), true), this.path);
+            ConfigUtils.setNode(configuration, String.class, this.fusion.convert(value.startsWith("{prefix}") ? value : "{prefix}%s".formatted(value), true), this.path);
         }
 
         addKey(registry, configuration, id);
