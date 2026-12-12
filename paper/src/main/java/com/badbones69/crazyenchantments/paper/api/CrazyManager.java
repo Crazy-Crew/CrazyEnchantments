@@ -258,9 +258,9 @@ public class CrazyManager {
                     }
 
                     if (chanceSystem.hasChild("Increase")) {
-                        enchantment.setChance(chanceSystem.node("Increase").getInt(increase));
+                        enchantment.setChanceIncrease(chanceSystem.node("Increase").getInt(increase));
                     } else {
-                        enchantment.setChance(increase);
+                        enchantment.setChanceIncrease(increase);
                     }
                 }
             }

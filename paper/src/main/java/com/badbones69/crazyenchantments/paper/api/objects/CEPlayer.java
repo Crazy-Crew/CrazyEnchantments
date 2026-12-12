@@ -14,12 +14,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import java.util.Calendar;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 //todo() register gkit permissions
@@ -36,7 +36,7 @@ public class CEPlayer {
     private boolean hasRage;
     private int rageLevel;
     private ScheduledTask rageTask;
-    private final Set<CEnchantments> onCooldown = new HashSet<>();
+    private final Set<CEnchantments> onCooldown = ConcurrentHashMap.newKeySet();
     
     /**
      * Used to make a new CEPlayer.

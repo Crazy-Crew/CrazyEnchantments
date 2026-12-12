@@ -37,13 +37,22 @@ public class ArmorProcessor extends PoolProcessor {
     public ArmorProcessor() {}
 
     public void add(UUID id){
-        add(() -> process(id));
+        add(() -> {
+            try {
+                process(id);
+            } catch (final Exception exception) {
+                this.plugin.getComponentLogger().warn("Failed to process the movement enchantments of {}", id, exception);
+            }
+        });
     }
 
     public void process(UUID playerId) {
         Player player = this.plugin.getServer().getPlayer(playerId);
 
         if (player == null) return;
+
+        // Every damaged worn and held item whose HellForged chance passed this move, with its level.
+        final Map<ItemStack, Integer> repairs = new IdentityHashMap<>();
 
         for (final ItemStack armor : Objects.requireNonNull(player.getEquipment()).getArmorContents()) {
             Map<CEnchantment, Integer> enchantments = this.bookSettings.getEnchantments(armor);
@@ -68,15 +77,18 @@ public class ArmorProcessor extends PoolProcessor {
 
             checkCommander(armor, player, enchantments);
 
-            checkAngel(armor, player, enchantments, 4 + enchantments.get(CEnchantments.ANGEL.getEnchantment()));
+            checkAngel(armor, player, enchantments);
 
-            useHellForge(player, armor, enchantments);
+            addHellForgeRepair(player, armor, enchantments, repairs);
         }
 
         PlayerInventory inv = player.getInventory();
 
-        useHellForge(player, inv.getItemInMainHand(), this.bookSettings.getEnchantments(inv.getItemInMainHand()));
-        useHellForge(player, inv.getItemInOffHand(), this.bookSettings.getEnchantments(inv.getItemInOffHand()));
+        for (final ItemStack held : List.of(inv.getItemInMainHand(), inv.getItemInOffHand())) {
+            addHellForgeRepair(player, held, this.bookSettings.getEnchantments(held), repairs);
+        }
+
+        useHellForge(player, repairs);
     }
 
     private void checkCommander(ItemStack armor, Player player, Map<CEnchantment, Integer> enchantments) {
@@ -106,8 +118,10 @@ public class ArmorProcessor extends PoolProcessor {
 
     }
 
-    private void checkAngel(ItemStack armor, Player player, Map<CEnchantment, Integer> enchantments, int radius) {
+    private void checkAngel(ItemStack armor, Player player, Map<CEnchantment, Integer> enchantments) {
         if (!EnchantUtils.isMoveEventActive(CEnchantments.ANGEL, player, enchantments)) return;
+
+        final int radius = 4 + enchantments.get(CEnchantments.ANGEL.getEnchantment());
 
         new FoliaScheduler(this.plugin, null, player) {
             @Override
@@ -177,23 +191,35 @@ public class ArmorProcessor extends PoolProcessor {
         }.runNextTick();
     }
 
-    private void useHellForge(Player player, ItemStack item, Map<CEnchantment, Integer> enchantments) {
-        if (!EnchantUtils.isMoveEventActive(CEnchantments.HELLFORGED, player, enchantments)) return;
+    /** Adds {@code item} with its HellForged level to {@code repairs} if it is damaged and its chance passes. */
+    private void addHellForgeRepair(Player player, ItemStack item, Map<CEnchantment, Integer> enchantments,
+                                    Map<ItemStack, Integer> repairs) {
+        if (enchantments.isEmpty() || Methods.getDurability(item) <= 0) return;
+
+        if (EnchantUtils.isMoveEventChance(CEnchantments.HELLFORGED, player, enchantments)) {
+            repairs.put(item, enchantments.get(CEnchantments.HELLFORGED.getEnchantment()));
+        }
+    }
+
+    /**
+     * Repairs every item in {@code repairs} by its HellForged level. The player's HellForged cooldown is taken once
+     * for all of them.
+     */
+    private void useHellForge(Player player, Map<ItemStack, Integer> repairs) {
+        if (repairs.isEmpty() || !EnchantUtils.isMoveEventOffCooldown(CEnchantments.HELLFORGED, player)) return;
 
         new FoliaScheduler(this.plugin, null, player) {
             @Override
             public void run() {
-                if (!EnchantUtils.normalEnchantEvent(CEnchantments.HELLFORGED, player, item)) return;
+                repairs.forEach((item, level) -> {
+                    final int damage = Methods.getDurability(item);
 
-                final int armorDurability = Methods.getDurability(item);
+                    if (damage <= 0) return;
 
-                if (armorDurability <= 0) return;
+                    if (!EnchantUtils.normalEnchantEvent(CEnchantments.HELLFORGED, player, item)) return;
 
-                int finalArmorDurability = armorDurability;
-
-                finalArmorDurability -= enchantments.get(CEnchantments.HELLFORGED.getEnchantment());
-
-                Methods.setDurability(item, finalArmorDurability);
+                    Methods.setDurability(item, damage - level);
+                });
             }
         }.runNextTick();
     }
