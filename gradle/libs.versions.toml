@@ -41,7 +41,7 @@ cmi-api = "9.8.6.4" # https://github.com/Zrips/CMI-API
 cmi-lib = "1.5.9.3" # https://www.spigotmc.org/resources/cmilib.87610
 
 ## Triumph API
-triumph-cmds = "2.1.0" # https://github.com/TriumphTeam/triumph-cmds
+triumph-cmds = "2.4.0" # https://github.com/TriumphTeam/triumph-cmds
 ## Metrics API
 bStats = "3.2.1" # https://github.com/Bastian/bStats
 ## Fusion API

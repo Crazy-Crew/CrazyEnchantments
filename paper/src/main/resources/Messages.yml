@@ -43,6 +43,7 @@ Messages:
   Hit-Slot-Max: '{prefix}<red>You have already added the maximum amount of slots to this item.'
   Applied-Slot-Crystal: '{prefix}<red>You have successfully added another slot to the item. The item now has %slot% extra slots.'
   Inventory-Full: '{prefix}<red>Your inventory is too full. Please open up some space to buy that.'
+  Armor-Equipment-Empty: "{prefix}<red>The %player%'s equipment is empty! There is nothing to convert."
   Tinker-Inventory-Full: '{prefix}<red>The inventory is full. Sell all or remove items.'
   Need-To-Use-Player-Inventory: '{prefix}<red>You can only use that in your player inventory.'
   Tinker-Sold-Msg: '{prefix}<gray>Thank you for trading at <gray><b>The <dark_red><b>Crazy <red><b>Tinkerer<gray>.'

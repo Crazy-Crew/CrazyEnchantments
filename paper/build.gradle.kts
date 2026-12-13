@@ -45,8 +45,6 @@ repositories {
 
     maven("https://repo.fancyinnovations.com/releases/")
 
-    maven("https://repo.triumphteam.dev/snapshots/")
-
     maven("https://repo.hibiscusmc.com/releases/")
 
     maven("https://repo.momirealms.net/releases/")

@@ -1,10 +1,8 @@
-- Towny Support has been added back now!
-- The /gkitz command do not run if the module is not enabled.
-- Improved performance by no longer storing the Player object in a map.
-- Updated to 26.3
+- /crazyenchantments check now sends a message if the player has no valid equipment.
+- Fixed aliases not working for sub commands.
+- Registered aliases for the base command, so /ce works again!
 
 **Fixes**
-- Issue where lore was not being added to custom enchant books.
 - HellForged not repairing held items, or any item, while the player wore enchanted armor without Angel.
 - HellForged only repairing one item at a time when it was on several worn or held items.
 - Nursery, Implants and Commander not working on armor worn above an enchanted piece without Angel.

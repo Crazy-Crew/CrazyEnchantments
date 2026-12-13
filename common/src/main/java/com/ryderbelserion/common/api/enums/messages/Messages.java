@@ -44,6 +44,7 @@ public enum Messages {
 
     must_be_console_sender("must.be.console.sender", "{prefix}<red>You must be console sender to run this command.", "Must-Be-Console-Sender"),
     inventory_full("inventory.full", "{prefix}<red>Your inventory is too full. Please open up some space to buy that.", "Inventory-Full"),
+    armor_equipment_empty("armor.equipment.empty", "{prefix}<red>%player%'s equipment is empty! There is nothing to convert.", "Armor-Equipment-Empty"),
     need_to_use_player_inventory("must.be.player.inventory", "{prefix}<red>You can only use that in your player inventory.", "Need-To-Use-Player-Inventory"),
     players_only("players.only", "{prefix}<red>Only players can use this command.", "Players-Only"),
     no_permission("no.permission", "{prefix}<red>You do not have permission to use that command!", "No-Perm"),
