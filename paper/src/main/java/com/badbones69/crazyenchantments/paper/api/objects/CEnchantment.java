@@ -86,7 +86,7 @@ public class CEnchantment {
 
         try {
             this.sound = Sound.valueOf(soundString);
-        } catch (IllegalArgumentException e) {
+        } catch (final IllegalArgumentException exception) {
             this.sound = Sound.ENTITY_PLAYER_LEVELUP;
         }
 

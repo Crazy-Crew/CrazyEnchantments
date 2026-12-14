@@ -1,7 +1,7 @@
 
 package com.badbones69.crazyenchantments.paper.commands.api.relations;
 
-import com.ryderbelserion.common.api.enums.messages.Messages;
+import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
 import com.badbones69.crazyenchantments.paper.commands.api.MessageManager;
 import dev.triumphteam.cmd.bukkit.message.BukkitMessageKey;
 import dev.triumphteam.cmd.core.message.MessageKey;

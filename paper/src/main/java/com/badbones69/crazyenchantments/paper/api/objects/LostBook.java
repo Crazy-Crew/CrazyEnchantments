@@ -1,7 +1,7 @@
 package com.badbones69.crazyenchantments.paper.api.objects;
 
 import com.badbones69.crazyenchantments.paper.api.economy.Currency;
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.ryderbelserion.fusion.api.FusionProvider;
@@ -42,7 +42,7 @@ public class LostBook {
         try { // If the sound doesn't exist it will not error.
             this.sound = Sound.valueOf(sound);
         } catch (final Exception exception) {
-            this.fusion.log(Level.warn, "The sound %s is not a valid sound!", sound);
+            this.fusion.log(true, Level.error, "The sound %s is not a valid sound!", sound);
 
             this.sound = null;
         }

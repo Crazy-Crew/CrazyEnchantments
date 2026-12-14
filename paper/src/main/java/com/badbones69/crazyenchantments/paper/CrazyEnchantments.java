@@ -11,7 +11,7 @@ import com.badbones69.crazyenchantments.paper.controllers.EnchantmentControl;
 import com.badbones69.crazyenchantments.paper.listeners.ScramblerListener;
 import com.badbones69.crazyenchantments.paper.listeners.ScrollListener;
 import com.badbones69.crazyenchantments.paper.listeners.SlotCrystalListener;
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.commands.api.CommandManager;
 import com.badbones69.crazyenchantments.paper.controllers.BossBarController;
 import com.badbones69.crazyenchantments.paper.controllers.LostBookController;
@@ -122,20 +122,20 @@ public class CrazyEnchantments extends JavaPlugin {
         server.getGlobalRegionScheduler().cancelTasks(this);
         server.getAsyncScheduler().cancelTasks(this);
 
-        if (this.crazyManager != null) {
-            server.getOnlinePlayers().forEach(this.crazyManager::unloadCEPlayer);
+        if (this.crazyManager == null) {
+            return;
+        }
 
-            this.bossBarController.removeAllBossBars();
+        this.bossBarController.removeAllBossBars();
 
-            if (this.armorEnchantments != null) {
-                this.armorEnchantments.stop();
-            }
+        if (this.armorEnchantments != null) {
+            this.armorEnchantments.stop();
+        }
 
-            final AllyManager allyManager = this.crazyManager.getAllyManager();
+        final AllyManager allyManager = this.crazyManager.getAllyManager();
 
-            if (allyManager != null) {
-                allyManager.forceRemoveAllies();
-            }
+        if (allyManager != null) {
+            allyManager.forceRemoveAllies();
         }
     }
 

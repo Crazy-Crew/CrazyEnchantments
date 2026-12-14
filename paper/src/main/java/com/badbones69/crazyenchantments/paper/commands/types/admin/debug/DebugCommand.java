@@ -2,9 +2,9 @@ package com.badbones69.crazyenchantments.paper.commands.types.admin.debug;
 
 import com.badbones69.crazyenchantments.paper.api.builders.types.MenuManager;
 import com.badbones69.crazyenchantments.paper.api.enums.CEnchantments;
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.commands.BaseEnchantCommand;
-import com.ryderbelserion.common.utils.ConfigUtils;
+import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import dev.triumphteam.cmd.bukkit.annotation.Permission;
 import dev.triumphteam.cmd.core.annotations.Command;
 import dev.triumphteam.cmd.core.annotations.Syntax;

@@ -1,11 +1,9 @@
 package com.badbones69.crazyenchantments.paper.api.builders.types.gkitz;
 
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
-import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
-import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 

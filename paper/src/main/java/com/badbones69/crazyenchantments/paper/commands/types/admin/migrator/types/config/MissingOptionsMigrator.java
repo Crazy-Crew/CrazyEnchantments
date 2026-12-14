@@ -2,8 +2,8 @@ package com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.typ
 
 import com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.enums.MigrationType;
 import com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.types.interfaces.IMigrator;
-import com.ryderbelserion.common.api.enums.Files;
-import com.ryderbelserion.common.utils.ConfigUtils;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import org.bukkit.command.CommandSender;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;

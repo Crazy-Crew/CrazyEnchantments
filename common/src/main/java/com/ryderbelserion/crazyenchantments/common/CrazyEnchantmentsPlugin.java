@@ -1,8 +1,8 @@
-package com.ryderbelserion.common;
+package com.ryderbelserion.crazyenchantments.common;
 
-import com.ryderbelserion.common.api.EnchantmentProvider;
-import com.ryderbelserion.common.api.enums.messages.Messages;
-import com.ryderbelserion.common.api.sender.ISenderAdapter;
+import com.ryderbelserion.crazyenchantments.common.api.EnchantmentProvider;
+import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
+import com.ryderbelserion.crazyenchantments.common.api.sender.ISenderAdapter;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.core.FusionCore;

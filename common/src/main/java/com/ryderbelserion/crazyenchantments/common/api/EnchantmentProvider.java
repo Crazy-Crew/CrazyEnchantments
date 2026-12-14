@@ -1,6 +1,6 @@
-package com.ryderbelserion.common.api;
+package com.ryderbelserion.crazyenchantments.common.api;
 
-import com.ryderbelserion.common.CrazyEnchantmentsPlugin;
+import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
 import org.jspecify.annotations.NonNull;
 
 public class EnchantmentProvider {

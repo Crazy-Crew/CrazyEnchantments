@@ -8,6 +8,7 @@ import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBo
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import com.ryderbelserion.fusion.api.enums.Level;
+import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
@@ -380,7 +381,7 @@ public class ItemBuilder {
                     try {
                         textures.setSkin(URI.create(this.player).toURL(), PlayerTextures.SkinModel.CLASSIC);
                     } catch (final MalformedURLException exception) {
-                        fusion.log(Level.error, "The url is malformed", exception);
+                        fusion.log(true, Level.error, "The url is malformed", exception);
                     }
 
                     profile.setTextures(textures);
@@ -993,25 +994,16 @@ public class ItemBuilder {
                     case "name" -> itemBuilder.setName(value);
                     case "item-model" -> {
                         final String[] splitter = value.split("!");
+
                         final String namespace = splitter[0];
                         final String key = splitter[1];
 
                         itemBuilder.setItemModel(namespace, key);
                     }
                     case "amount" -> {
-                        try {
-                            itemBuilder.setAmount(Integer.parseInt(value));
-                        } catch (NumberFormatException e) {
-                            itemBuilder.setAmount(1);
-                        }
+                        itemBuilder.setAmount(StringUtils.tryParseInt(value).orElse(1).intValue());
                     }
-                    case "damage" -> {
-                        try {
-                            itemBuilder.setDamage(Integer.parseInt(value));
-                        } catch (NumberFormatException e) {
-                            itemBuilder.setDamage(0);
-                        }
-                    }
+                    case "damage" -> itemBuilder.setDamage(StringUtils.tryParseInt(value).orElse(0).intValue());
                     case "lore" -> itemBuilder.lore(List.of(value.split(",")));
                     case "player" -> itemBuilder.setPlayerName(value);
                     case "unbreakable-item" -> {
@@ -1160,11 +1152,12 @@ public class ItemBuilder {
         if (color != null) {
             try {
                 return DyeColor.valueOf(color.toUpperCase());
-            } catch (Exception e) {
+            } catch (final Exception exception) {
                 try {
                     String[] rgb = color.split(",");
+
                     return DyeColor.getByColor(Color.fromRGB(Integer.parseInt(rgb[0]), Integer.parseInt(rgb[1]), Integer.parseInt(rgb[2])));
-                } catch (Exception ignore) {}
+                } catch (final Exception ignored) {}
             }
         }
 
@@ -1183,7 +1176,7 @@ public class ItemBuilder {
 
         try {
             key = NamespacedKey.minecraft(enchantmentName.toLowerCase());
-        } catch (Exception ignored) {
+        } catch (final Exception ignored) {
             return null;
         }
 

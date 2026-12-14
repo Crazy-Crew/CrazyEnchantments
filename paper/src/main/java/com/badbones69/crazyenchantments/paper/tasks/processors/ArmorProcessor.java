@@ -11,13 +11,13 @@ import com.badbones69.crazyenchantments.paper.support.SupportUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
+import org.bukkit.Server;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import java.util.*;
@@ -25,6 +25,8 @@ import java.util.*;
 public class ArmorProcessor extends PoolProcessor {
 
     private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
+
+    private final Server server = this.plugin.getServer();
 
     private final CrazyPlatform platform = this.plugin.getPlatform();
 
@@ -36,7 +38,7 @@ public class ArmorProcessor extends PoolProcessor {
 
     public ArmorProcessor() {}
 
-    public void add(UUID id){
+    public void add(final UUID id) {
         add(() -> {
             try {
                 process(id);
@@ -46,10 +48,12 @@ public class ArmorProcessor extends PoolProcessor {
         });
     }
 
-    public void process(UUID playerId) {
-        Player player = this.plugin.getServer().getPlayer(playerId);
+    public void process(final UUID playerId) {
+        final Player player = this.server.getPlayer(playerId);
 
-        if (player == null) return;
+        if (player == null) {
+            return;
+        }
 
         // Every damaged worn and held item whose HellForged chance passed this move, with its level.
         final Map<ItemStack, Integer> repairs = new IdentityHashMap<>();

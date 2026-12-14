@@ -1,9 +1,9 @@
-package com.ryderbelserion.common.api.enums.messages;
+package com.ryderbelserion.crazyenchantments.common.api.enums.messages;
 
-import com.ryderbelserion.common.CrazyEnchantmentsPlugin;
-import com.ryderbelserion.common.api.EnchantmentProvider;
-import com.ryderbelserion.common.api.sender.ISenderAdapter;
-import com.ryderbelserion.common.utils.ConfigUtils;
+import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
+import com.ryderbelserion.crazyenchantments.common.api.EnchantmentProvider;
+import com.ryderbelserion.crazyenchantments.common.api.sender.ISenderAdapter;
+import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.core.FusionCore;
@@ -16,7 +16,7 @@ import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import static com.ryderbelserion.common.CrazyEnchantmentsPlugin.namespace;
+import static com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin.namespace;
 
 @NullMarked
 public enum Messages {

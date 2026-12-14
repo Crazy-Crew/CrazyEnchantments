@@ -3,7 +3,7 @@ package com.badbones69.crazyenchantments.paper.commands.types.player.single;
 import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
 import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.builders.types.MenuManager;
-import com.ryderbelserion.common.api.enums.messages.Messages;
+import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
 import dev.triumphteam.cmd.bukkit.annotation.Permission;
 import dev.triumphteam.cmd.core.annotations.Command;
 import dev.triumphteam.cmd.core.annotations.Flag;
@@ -12,7 +12,6 @@ import dev.triumphteam.cmd.core.argument.keyed.Flags;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionDefault;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 @Command(value = "blacksmith", alias = {"bsmith", "bs"})

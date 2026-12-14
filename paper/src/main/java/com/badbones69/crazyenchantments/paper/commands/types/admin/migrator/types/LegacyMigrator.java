@@ -2,9 +2,9 @@ package com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.typ
 
 import com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.enums.MigrationType;
 import com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.types.interfaces.IMigrator;
-import com.ryderbelserion.common.api.enums.Files;
-import com.ryderbelserion.common.api.enums.messages.Messages;
-import com.ryderbelserion.common.utils.ConfigUtils;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
+import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.paper.utils.ColorUtils;
@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.ryderbelserion.common.CrazyEnchantmentsPlugin.namespace;
+import static com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin.namespace;
 
 public class LegacyMigrator extends IMigrator {
 

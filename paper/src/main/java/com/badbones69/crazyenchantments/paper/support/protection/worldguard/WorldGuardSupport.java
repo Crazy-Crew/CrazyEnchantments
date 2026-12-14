@@ -1,6 +1,6 @@
 package com.badbones69.crazyenchantments.paper.support.protection.worldguard;
 
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.support.api.enums.PluginType;
 import com.badbones69.crazyenchantments.paper.support.api.interfaces.TerritorySupport;
 import com.ryderbelserion.fusion.core.utils.StringUtils;

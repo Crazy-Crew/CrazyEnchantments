@@ -7,9 +7,9 @@ import com.badbones69.crazyenchantments.paper.api.economy.Currency;
 import com.badbones69.crazyenchantments.paper.api.enums.ShopOption;
 import com.badbones69.crazyenchantments.paper.api.objects.CEOption;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.support.SupportUtils;
-import com.ryderbelserion.common.CrazyEnchantmentsPlugin;
+import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
@@ -94,22 +94,22 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
             try (final Stream<Path> values = java.nio.file.Files.walk(examples)) {
                 values.sorted(Comparator.reverseOrder()).forEach(path -> { // sorted in reverse order, to ensure the directories are empty first.
                     try {
-                        this.fusion.log(Level.warn, "Successfully deleted path %s, re-generating the examples later.", path);
+                        this.fusion.log(Level.info, "Successfully deleted path %s, re-generating the examples later.", path);
 
                         java.nio.file.Files.delete(path);
                     } catch (final IOException exception) {
-                        this.fusion.log(Level.warn, "Failed to delete %s in loop.", exception, path);
+                        this.fusion.log(true, Level.error, "Failed to delete %s in loop.", exception, path);
                     }
                 });
             } catch (final Exception exception) {
-                this.fusion.log(Level.warn, "Failed to delete %s.", exception, examples);
+                this.fusion.log(true, Level.error, "Failed to delete %s.", exception, examples);
             }
         }
 
         try {
             java.nio.file.Files.createDirectory(examples);
-        } catch (IOException exception) {
-            this.fusion.log(Level.warn, "Failed to create directory %s.", exception, examples);
+        } catch (final IOException exception) {
+            this.fusion.log(true, Level.error, "Failed to create directory %s.", exception, examples);
         }
 
         List.of(
@@ -176,7 +176,7 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
 
             this.shopOptions.put(shopOption.getPath(), option);
         } catch (final Exception exception) {
-            this.fusion.log(Level.warn, "The option %s has failed to load for reason %s.", shopOption.getPath(), exception.getMessage());
+            this.fusion.log(true, Level.error, "The option %s has failed to load for reason %s.", shopOption.getPath(), exception.getMessage());
         }
     }
 

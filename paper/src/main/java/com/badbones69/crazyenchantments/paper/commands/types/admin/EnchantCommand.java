@@ -2,7 +2,7 @@ package com.badbones69.crazyenchantments.paper.commands.types.admin;
 
 import com.badbones69.crazyenchantments.paper.Methods;
 import com.badbones69.crazyenchantments.paper.api.builders.types.MenuManager;
-import com.ryderbelserion.common.api.enums.messages.Messages;
+import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
 import com.badbones69.crazyenchantments.paper.api.objects.CEBook;
 import com.badbones69.crazyenchantments.paper.commands.BaseEnchantCommand;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
@@ -75,8 +75,8 @@ public class EnchantCommand extends BaseEnchantCommand {
 
         final AtomicInteger level = new AtomicInteger(1);
 
-        if (flags.hasFlag("w")) {
-            flags.getFlagValue("w").ifPresent(name -> {
+        if (flags.hasFlag("world")) {
+            flags.getFlagValue("world").ifPresent(name -> {
                 final NamespacedKey key = NamespacedKey.fromString(name);
 
                 if (key != null) {
@@ -121,14 +121,14 @@ public class EnchantCommand extends BaseEnchantCommand {
 
         final AtomicReference<String> enchantReference = new AtomicReference<>();
 
-        if (flags.hasFlag("e")) {
-            flags.getFlagValue("e").flatMap(context -> {
+        if (flags.hasFlag("enchantment")) {
+            flags.getFlagValue("enchantment").flatMap(context -> {
                 enchantReference.set(context);
 
                 return Optional.ofNullable(this.bookSettings.getEnchantmentFromName(context));
             }).ifPresent(enchantment -> reference.set(new CEBook(enchantment, level.get()).buildBook(sender)));
-        } else if (flags.hasFlag("c")) {
-            flags.getFlagValue("c").flatMap(context -> {
+        } else if (flags.hasFlag("category")) {
+            flags.getFlagValue("category").flatMap(context -> {
                 enchantReference.set(context);
 
                 return Optional.ofNullable(this.bookSettings.getCategory(context));
@@ -138,7 +138,9 @@ public class EnchantCommand extends BaseEnchantCommand {
         final ItemStack itemStack = reference.get();
 
         if (itemStack.isEmpty()) {
-            placeholders.put("%Enchantment%", enchantReference.get());
+            final String id = enchantReference.get();
+
+            placeholders.put("%Enchantment%", id == null ? "N/A" : id);
 
             Messages.not_an_enchantment.sendMessage(sender, placeholders);
 

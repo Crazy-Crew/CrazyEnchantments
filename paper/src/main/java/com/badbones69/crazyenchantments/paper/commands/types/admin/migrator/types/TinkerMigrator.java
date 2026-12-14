@@ -1,6 +1,6 @@
 package com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.types;
 
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.enums.MigrationType;
 import com.badbones69.crazyenchantments.paper.commands.types.admin.migrator.types.interfaces.IMigrator;
 import org.bukkit.command.CommandSender;
@@ -53,7 +53,7 @@ public class TinkerMigrator extends IMigrator {
 
                     if (!index.contains(",")) {
                         try {
-                             items.set(String.class, "%s, 1".formatted(index));
+                            items.set(String.class, "%s, 1".formatted(index));
                         } catch (final Exception exception) {
                             exception.printStackTrace();
                         }

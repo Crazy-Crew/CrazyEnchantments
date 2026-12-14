@@ -1,4 +1,4 @@
-package com.ryderbelserion.common.api.sender;
+package com.ryderbelserion.crazyenchantments.common.api.sender;
 
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import org.jspecify.annotations.NonNull;

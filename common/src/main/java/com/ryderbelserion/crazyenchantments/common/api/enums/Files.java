@@ -1,7 +1,7 @@
-package com.ryderbelserion.common.api.enums;
+package com.ryderbelserion.crazyenchantments.common.api.enums;
 
-import com.ryderbelserion.common.CrazyEnchantmentsPlugin;
-import com.ryderbelserion.common.api.EnchantmentProvider;
+import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
+import com.ryderbelserion.crazyenchantments.common.api.EnchantmentProvider;
 import com.ryderbelserion.fusion.api.exceptions.FusionException;
 import com.ryderbelserion.fusion.files.FileManager;
 import com.ryderbelserion.fusion.files.enums.FileType;

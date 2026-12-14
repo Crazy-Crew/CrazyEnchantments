@@ -1,11 +1,11 @@
 package com.badbones69.crazyenchantments.paper.controllers.settings;
 
 import com.badbones69.crazyenchantments.paper.Methods;
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
-import com.ryderbelserion.common.utils.ComponentUtils;
-import com.ryderbelserion.common.utils.RandomUtils;
+import com.ryderbelserion.crazyenchantments.common.utils.ComponentUtils;
+import com.ryderbelserion.crazyenchantments.common.utils.RandomUtils;
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;

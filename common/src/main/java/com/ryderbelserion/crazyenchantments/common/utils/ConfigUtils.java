@@ -1,6 +1,6 @@
-package com.ryderbelserion.common.utils;
+package com.ryderbelserion.crazyenchantments.common.utils;
 
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.FusionCore;

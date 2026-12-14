@@ -4,15 +4,15 @@ import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.builders.types.MenuManager;
 import com.badbones69.crazyenchantments.paper.api.economy.Currency;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
-import com.ryderbelserion.common.api.enums.messages.Messages;
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.objects.enchants.EnchantmentType;
 import com.badbones69.crazyenchantments.paper.api.utils.EventUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
 import com.badbones69.crazyenchantments.paper.support.SupportUtils;
 import com.google.gson.Gson;
-import com.ryderbelserion.common.utils.ComponentUtils;
-import com.ryderbelserion.common.utils.RandomUtils;
+import com.ryderbelserion.crazyenchantments.common.utils.ComponentUtils;
+import com.ryderbelserion.crazyenchantments.common.utils.RandomUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import com.ryderbelserion.fusion.paper.utils.ItemUtils;
@@ -507,7 +507,7 @@ public class Methods {
 
             try {
                 world.playSound(loc, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, (float) lightningSoundRange / 16f, 1);
-            } catch (Exception ignore) {}
+            } catch (final Exception ignored) {}
         }
 
         return lightning;

@@ -36,7 +36,8 @@ public class CurrencyAPI {
                 case XP_LEVEL -> player.getLevel();
                 case XP_TOTAL -> getTotalExperience(player);
             };
-        } catch (Exception | NoClassDefFoundError ignored) {}
+        } catch (final Exception | NoClassDefFoundError ignored) {}
+
         return 0;
     }
     
@@ -82,7 +83,7 @@ public class CurrencyAPI {
                 case XP_LEVEL -> player.setLevel(player.getLevel() - amount);
                 case XP_TOTAL -> takeTotalExperience(player, amount);
             }
-        } catch (Exception | NoClassDefFoundError ignored) {}
+        } catch (final Exception | NoClassDefFoundError ignored) {}
     }
     
     /**
@@ -98,7 +99,7 @@ public class CurrencyAPI {
                 case XP_LEVEL -> player.setLevel(player.getLevel() + amount);
                 case XP_TOTAL -> takeTotalExperience(player, -amount);
             }
-        } catch (Exception | NoClassDefFoundError ignored) {}
+        } catch (final Exception | NoClassDefFoundError ignored) {}
     }
     
     /**

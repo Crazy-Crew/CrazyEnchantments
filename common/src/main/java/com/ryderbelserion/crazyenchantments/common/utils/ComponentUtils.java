@@ -1,4 +1,4 @@
-package com.ryderbelserion.common.utils;
+package com.ryderbelserion.crazyenchantments.common.utils;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;

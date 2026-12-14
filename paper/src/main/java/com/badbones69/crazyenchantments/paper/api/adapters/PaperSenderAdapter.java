@@ -2,8 +2,8 @@ package com.badbones69.crazyenchantments.paper.api.adapters;
 
 import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
 import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
-import com.ryderbelserion.common.api.sender.ISenderAdapter;
-import com.ryderbelserion.common.utils.ConfigUtils;
+import com.ryderbelserion.crazyenchantments.common.api.sender.ISenderAdapter;
+import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.core.registry.locale.MessageRegistry;
 import com.ryderbelserion.fusion.paper.FusionPaper;
@@ -17,8 +17,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import static com.ryderbelserion.common.CrazyEnchantmentsPlugin.CONSOLE_NAME;
-import static com.ryderbelserion.common.CrazyEnchantmentsPlugin.CONSOLE_UUID;
+import static com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin.CONSOLE_NAME;
+import static com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin.CONSOLE_UUID;
 
 public class PaperSenderAdapter extends ISenderAdapter<Component, Audience> {
 

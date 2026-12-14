@@ -12,7 +12,7 @@ import com.badbones69.crazyenchantments.paper.api.enums.Dust;
 import com.badbones69.crazyenchantments.paper.api.enums.Scrolls;
 import com.badbones69.crazyenchantments.paper.api.utils.BowUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
-import com.ryderbelserion.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.managers.AllyManager;
 import com.badbones69.crazyenchantments.paper.api.managers.ArmorEnchantmentManager;
@@ -31,7 +31,7 @@ import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.WingsUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.badbones69.crazyenchantments.paper.controllers.settings.ProtectionCrystalSettings;
-import com.ryderbelserion.common.utils.ConfigUtils;
+import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
@@ -53,7 +53,6 @@ import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -172,7 +171,7 @@ public class CrazyManager {
         StringUtils.getStringList(blocks.node("Block-List")).forEach(id -> {
             try {
                 this.blockList.add(new ItemBuilder().setMaterial(id).getMaterial());
-            } catch (Exception ignored) {}
+            } catch (final Exception ignored) {}
         });
 
         if (heads.hasChild("HeadOdds")) {
@@ -431,7 +430,7 @@ public class CrazyManager {
                 try {
                     section.node(kitName).set(cooldown.getCoolDown().getTimeInMillis());
                 } catch (final SerializationException exception) {
-                    this.fusion.log(Level.error, "Failed to set cooldown for the kit %s for player %s", kitName, playerName);
+                    this.fusion.log(true, Level.error, "Failed to set cooldown for the kit %s for player %s", kitName, playerName);
                 }
             }
 
@@ -466,7 +465,7 @@ public class CrazyManager {
             try {
                 section.node(kitName).set(cooldown.getCoolDown().getTimeInMillis());
             } catch (final SerializationException exception) {
-                this.fusion.log(Level.error, "Failed to set cooldown for the kit %s for player %s", kitName, playerName);
+                this.fusion.log(true, Level.error, "Failed to set cooldown for the kit %s for player %s", kitName, playerName);
             }
         }
 
@@ -531,7 +530,7 @@ public class CrazyManager {
 
             return new CEBook(enchantment, randomLevel(enchantment, category), 1, category);
         } catch (final Exception exception) {
-            this.fusion.log(Level.warn,
+            this.fusion.log(true, Level.error,
                     "The category %s has no enchantments. Please add enchantments to the category in the Enchantments.yml. " +
                             "If you do not wish to have the category feel free to delete it from the Config.yml.", category.getName());
 
@@ -911,7 +910,7 @@ public class CrazyManager {
                     } else if (cEnchantment != null) {
                         customEnchantments.add(cEnchantment.getCustomName() + " " + level);
                     }
-                } catch (Exception ignore) {}
+                } catch (final Exception ignored) {}
             }
 
             itemBuilder.lore(customEnchantments.stream().toList());
