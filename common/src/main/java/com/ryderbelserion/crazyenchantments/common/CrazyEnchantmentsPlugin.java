@@ -9,6 +9,7 @@ import com.ryderbelserion.crazyenchantments.common.storage.StorageManager;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.core.FusionCore;
+import com.ryderbelserion.fusion.core.registry.locale.MessageRegistry;
 import com.ryderbelserion.fusion.files.FileManager;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
@@ -43,7 +44,9 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
         paths.add(this.path.resolve("Messages.yml")); // add to list
 
-        this.fusion.getMessageRegistry().init(action -> {
+        final MessageRegistry registry = this.fusion.getMessageRegistry();
+
+        registry.init(action -> {
             for (final Path path : paths) {
                 this.fileManager.getYamlFile(path).ifPresentOrElse(customFile -> {
                     final String fileName = customFile.getName();
@@ -74,6 +77,8 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
         this.fusion.reload();
 
         this.fileManager.refresh(false);
+
+        loadMessages();
     }
 
     public void stop() {

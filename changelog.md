@@ -21,3 +21,4 @@ If you have any issues with migrating, or issues with the new database system. S
 - Nursery, Implants and Commander not working on armor worn above an enchanted piece without Angel.
 - `Chance-System.Base` in Enchantments.yml being replaced by `Increase`, and `Increase` not being applied.
 - Issue where /ce spawn was not working properly at all.
+- Messages from Messages.yml were not updating due to invalid paths provided.
