@@ -66,6 +66,10 @@ public class KitsMenu extends InventoryBuilder {
 
                 final List<Component> components = new ArrayList<>();
 
+                final Map<String, String> placeholders = new HashMap<>(cooldown.getDisplay());
+
+                placeholders.put("%cooldown%", this.fusion.replacePlaceholders(kit.getCooldownFormat(), placeholders));
+
                 for (final String line : kit.getLore()) {
                     if (line.isBlank()) {
                         components.add(Component.text(line));
@@ -73,7 +77,7 @@ public class KitsMenu extends InventoryBuilder {
                         continue;
                     }
 
-                    components.add(this.fusion.asComponent(player, line, cooldown.getDisplay()));
+                    components.add(this.fusion.asComponent(player, line, placeholders));
                 }
 
                 displayItem.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(components).build());
@@ -148,7 +152,6 @@ public class KitsMenu extends InventoryBuilder {
                 final String name = kit.getName();
 
                 placeholders.put("%Kit%", name);
-                placeholders.put("%kit%", name);
 
                 if (!cePlayer.hasGkitPermission(kit)) {
                     Messages.no_gkit_permission.sendMessage(player, placeholders);
