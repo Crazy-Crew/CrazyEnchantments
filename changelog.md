@@ -1,14 +1,7 @@
 ### Database Changes
-- Added 3 new database types with SQLite replacing Data.yml as the default database type, You can configure this in the config.yml!
-  - Postgres
-  - MariaDB
-  - SQLite (default)
+- Added SQLite which replaces Data.yml as the default database type.
 
-*You will need to migrate using the /crazyenchantments migrate -mt DataBaseMigration command!*
-
-Do not delete your Data.yml!
-
-If you have any issues with migrating, or issues with the new database system. Submit a bug report!
+If you have issues with the new database system. Submit a bug report!
 
 **Changes**
 - /crazyenchantments check now sends a message if the player has no valid equipment.
