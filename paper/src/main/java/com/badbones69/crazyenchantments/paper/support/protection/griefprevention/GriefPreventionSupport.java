@@ -102,7 +102,9 @@ public final class GriefPreventionSupport extends TerritorySupport<Location, Loc
 
         final UUID uuid = player.getUniqueId();
 
-        return claim.ownerID.equals(uuid) || users.contains(uuid.toString());
+        final UUID ownerId = claim.getOwnerID();
+
+        return ownerId != null && ownerId.equals(uuid) || users.contains(uuid.toString());
     }
 
     @Override
@@ -143,6 +145,12 @@ public final class GriefPreventionSupport extends TerritorySupport<Location, Loc
             return false;
         }
 
-        return claim.ownerID.equals(player.getUniqueId());
+        final UUID uuid = claim.getOwnerID();
+
+        if (uuid == null) {
+            return claim.getOwnerName().equalsIgnoreCase("an administrator");
+        }
+
+        return uuid.equals(player.getUniqueId());
     }
 }
