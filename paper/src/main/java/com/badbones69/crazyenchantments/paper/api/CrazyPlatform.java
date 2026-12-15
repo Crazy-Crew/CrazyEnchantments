@@ -6,10 +6,12 @@ import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.badbones69.crazyenchantments.paper.api.economy.Currency;
 import com.badbones69.crazyenchantments.paper.api.enums.ShopOption;
 import com.badbones69.crazyenchantments.paper.api.objects.CEOption;
+import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.support.SupportUtils;
 import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
@@ -85,6 +87,11 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
     @Override
     public @NonNull final PaperSenderAdapter getSenderAdapter() {
         return this.senderAdapter;
+    }
+
+    @Override
+    public GkitCoolDown mapCooldown(final long timestamp) {
+        return new GkitCoolDown(timestamp);
     }
 
     public void loadExamples() {

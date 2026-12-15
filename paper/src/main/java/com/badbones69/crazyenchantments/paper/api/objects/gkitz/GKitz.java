@@ -6,12 +6,13 @@ import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractKit;
 import net.kyori.adventure.audience.Audience;
 import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GKitz {
+public class GKitz extends AbstractKit {
 
     private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
 
@@ -22,14 +23,13 @@ public class GKitz {
     private final CrazyManager crazyManager = this.plugin.getCrazyManager();
     
     private final int slot;
-    private final String name;
-    private final String cooldown;
     private final boolean autoEquip;
     private final ItemStack displayItem;
     private final List<String> commands;
     private final List<ItemStack> preview;
     private final List<String> itemStrings;
-    
+    private final List<String> lore;
+
     /**
      * Create a new gkit.
      * @param name The name of the gkit.
@@ -41,30 +41,22 @@ public class GKitz {
      * @param itemStrings The items as a string.
      * @param autoEquip This is if the armor equips when given.
      */
-    public GKitz(String name, int slot, String cooldown, ItemStack displayItem, List<ItemStack> preview,
-    List<String> commands, List<String> itemStrings, boolean autoEquip) {
-        this.name = name;
+    public GKitz(String name, int slot, List<String> lore, String cooldown, ItemStack displayItem, List<ItemStack> preview, List<String> commands, List<String> itemStrings, boolean autoEquip) {
+        super(name, cooldown);
+
         this.slot = slot;
         this.preview = preview;
-        this.cooldown = cooldown;
         this.commands = commands;
         this.autoEquip = autoEquip;
         this.displayItem = displayItem;
         this.itemStrings = itemStrings;
-    }
-    
-    public String getName() {
-        return this.name;
+        this.lore = lore;
     }
     
     public int getSlot() {
         return this.slot;
     }
-    
-    public String getCooldown() {
-        return this.cooldown;
-    }
-    
+
     public ItemStack getDisplayItem() {
         return this.displayItem;
     }
@@ -76,7 +68,7 @@ public class GKitz {
     public List<String> getCommands() {
         return this.commands;
     }
-    
+
     public List<String> getItemStrings() {
         return this.itemStrings;
     }
@@ -112,12 +104,16 @@ public class GKitz {
                             item.addCEEnchantment(enchantment, Integer.parseInt(level));
                         }
                     }
-                } catch (Exception ignore) {}
+                } catch (final Exception ignored) {}
             }
 
             items.add(item.build(player));
         }
 
         return items;
+    }
+
+    public List<String> getLore() {
+        return this.lore;
     }
 }

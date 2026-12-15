@@ -8,9 +8,7 @@ import com.badbones69.crazyenchantments.paper.commands.BaseEnchantCommand;
 import dev.triumphteam.cmd.bukkit.annotation.Permission;
 import dev.triumphteam.cmd.core.annotations.Command;
 import dev.triumphteam.cmd.core.annotations.Syntax;
-import org.bukkit.Server;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionDefault;
 
 public class ReloadCommand extends BaseEnchantCommand {
@@ -19,12 +17,6 @@ public class ReloadCommand extends BaseEnchantCommand {
     @Permission(value = "crazyenchantments.reload", def = PermissionDefault.OP)
     @Syntax("/crazyenchantments reload")
     public void execute(final CommandSender sender) {
-        final Server server = this.plugin.getServer();
-
-        for (final Player player : server.getOnlinePlayers()) {
-            this.crazyManager.backupCEPlayer(player);
-        }
-
         this.platform.reload();
 
         MenuManager.load(); // Load crazyManager after as it will set the enchants in each category.

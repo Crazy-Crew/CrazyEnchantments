@@ -38,8 +38,10 @@ public class KitsMenu extends InventoryBuilder {
     @Override
     public InventoryBuilder build() {
         final CommentedConfigurationNode configuration = Files.GKITZ.getConfiguration();
+        final Inventory inventory = getInventory();
+        final Player player = getPlayer();
 
-        for (String value : StringUtils.getStringList(configuration.node("Settings", "GUI-Customization"))) {
+        for (final String value : StringUtils.getStringList(configuration.node("Settings", "GUI-Customization"))) {
             int slot = 0;
 
             for (final String option : value.split(", ")) {
@@ -52,30 +54,29 @@ public class KitsMenu extends InventoryBuilder {
 
             slot--;
 
-            getInventory().setItem(slot, ItemBuilder.convertString(value).build(getPlayer()));
+            inventory.setItem(slot, ItemBuilder.convertString(value).build(player));
         }
 
-        this.crazyManager.getCEPlayer(getPlayer()).ifPresent(cePlayer -> {
+        this.crazyManager.getCEPlayer(player).ifPresent(cePlayer -> {
             for (final GKitz kit : this.crazyManager.getGKitz()) {
                 final ItemStack displayItem = kit.getDisplayItem().clone();
-                final List<Component> lore = new ArrayList<>();
-                final GkitCoolDown gkitCooldown = !cePlayer.canUseGKit(kit) && cePlayer.hasGkitPermission(kit) ? cePlayer.getCoolDown(kit) : new GkitCoolDown();
+                final GkitCoolDown cooldown = cePlayer.hasCooldown(player, kit) && cePlayer.hasGkitPermission(kit) ? cePlayer.getCooldown(kit) : new GkitCoolDown();
 
-                final Component empty = Component.empty();
+                final List<Component> components = new ArrayList<>();
 
-                for (final Component component : Methods.getLore(displayItem)) {
-                    if (component.equals(empty)) {
+                for (final String line : kit.getLore()) {
+                    if (line.isBlank()) {
+                        components.add(Component.text(line));
+
                         continue;
                     }
 
-                    lore.add(component.replaceText(builder ->
-                            builder.match(".*%(day|hour|minute|second)%.*").replacement(function -> function.content(
-                                    this.fusion.replacePlaceholders(function.content(), gkitCooldown.getCoolDownLeft())))));
+                    components.add(this.fusion.asComponent(player, line, cooldown.getDisplay()));
                 }
 
-                displayItem.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+                displayItem.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(components).build());
 
-                getInventory().setItem(kit.getSlot() - 1, displayItem);
+                inventory.setItem(kit.getSlot() - 1, displayItem);
             }
         });
 
@@ -139,24 +140,33 @@ public class KitsMenu extends InventoryBuilder {
                     return;
                 }
 
-                final Map<String, String> placeholders = new HashMap<>(1);
+                final Map<String, String> placeholders = new HashMap<>();
 
                 placeholders.put("%Kit%", kit.getName());
+                placeholders.put("%kit%", kit.getName());
 
-                if (cePlayer.hasGkitPermission(kit)) {
-                    if (cePlayer.canUseGKit(kit)) {
-                        cePlayer.giveGKit(kit);
-                        cePlayer.addCoolDown(kit);
-
-                        player.updateInventory();
-
-                        Messages.received_gkit.sendMessage(player, placeholders);
-                    } else {
-                        Messages.still_in_cooldown.sendMessage(player, cePlayer.getCoolDown(kit).getCoolDownLeft());
-                    }
-                } else {
+                if (!cePlayer.hasGkitPermission(kit)) {
                     Messages.no_gkit_permission.sendMessage(player, placeholders);
+
+                    return;
                 }
+
+                if (cePlayer.hasCooldown(player, kit)) {
+                    final Map<String, String> clone = new HashMap<>(placeholders);
+
+                    clone.putAll(cePlayer.getCooldown(kit).getDisplay());
+
+                    Messages.still_in_cooldown.sendMessage(player, clone);
+
+                    return;
+                }
+
+                cePlayer.giveGKit(kit);
+                cePlayer.addCooldown(kit);
+
+                player.updateInventory();
+
+                Messages.received_gkit.sendMessage(player, placeholders);
             });
         }
     }

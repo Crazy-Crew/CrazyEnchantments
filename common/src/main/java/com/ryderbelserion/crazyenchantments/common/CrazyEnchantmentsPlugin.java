@@ -2,14 +2,16 @@ package com.ryderbelserion.crazyenchantments.common;
 
 import com.ryderbelserion.crazyenchantments.common.api.EnchantmentProvider;
 import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
 import com.ryderbelserion.crazyenchantments.common.api.sender.ISenderAdapter;
+import com.ryderbelserion.crazyenchantments.common.storage.StorageHolder;
+import com.ryderbelserion.crazyenchantments.common.storage.StorageManager;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.core.FusionCore;
 import com.ryderbelserion.fusion.files.FileManager;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
-
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
@@ -30,6 +32,10 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
     public abstract ISenderAdapter<C, S> getSenderAdapter();
 
+    // temporary
+    public abstract <T extends AbstractCooldown> T mapCooldown(final long timestamp);
+
+    protected StorageHolder storageHolder;
     protected FileManager fileManager;
 
     public void loadMessages() {
@@ -59,6 +65,8 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
         this.fileManager = this.fusion.getFileRegistry();
 
+        this.storageHolder = new StorageManager(this).init();
+
         EnchantmentProvider.register(this);
     }
 
@@ -66,6 +74,10 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
         this.fusion.reload();
 
         this.fileManager.refresh(false);
+    }
+
+    public void stop() {
+        this.storageHolder.stop();
     }
 
     public @NonNull final FileManager getFileManager() {
@@ -78,5 +90,9 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
     public @NonNull F getFusion() {
         return this.fusion;
+    }
+
+    public @NonNull StorageHolder getHolder() {
+        return this.storageHolder;
     }
 }

@@ -49,7 +49,7 @@ public class KitCommand {
     public void reset(final CommandSender sender, @Suggestion("kits") final String kit, final Player player) {
         Optional.ofNullable(this.crazyManager.getGKitFromName(kit)).ifPresentOrElse(gkit -> {
             this.crazyManager.getCEPlayer(player.getUniqueId()).ifPresent(cePlayer -> {
-                cePlayer.removeCoolDown(gkit);
+                cePlayer.removeCooldown(gkit);
 
                 final Map<String, String> placeholders = new HashMap<>();
 
@@ -94,24 +94,30 @@ public class KitCommand {
                 placeholders.put("%Player%", safePlayer.getName());
                 placeholders.put("%Gkit%", gkit.getName());
                 placeholders.put("%Kit%", gkit.getName());
+                placeholders.put("%kit%", gkit.getName());
 
-                if (cePlayer.hasGkitPermission(gkit) || ignoreCooldown) {
-                    if (cePlayer.canUseGKit(gkit) || ignoreCooldown) {
-                        cePlayer.giveGKit(gkit);
+                placeholders.putAll(cePlayer.getCooldown(gkit).getDisplay());
 
-                       Messages.received_gkit.sendMessage(safePlayer, placeholders);
-
-                        if (ignoreCooldown) {
-                            Messages.given_gkit.sendMessage(sender, placeholders);
-                        } else {
-                            cePlayer.addCoolDown(gkit);
-                        }
-                    } else {
-                        Messages.still_in_cooldown.sendMessage(sender, cePlayer.getCoolDown(gkit).getCoolDownLeft());
-                    }
-                } else {
+                if (!cePlayer.hasGkitPermission(gkit)) {
                     Messages.no_gkit_permission.sendMessage(sender, placeholders);
+
+                    return;
                 }
+
+                if (cePlayer.hasCooldown(safePlayer, gkit)) {
+                    Messages.still_in_cooldown.sendMessage(sender, placeholders);
+
+                    return;
+                }
+
+                if (ignoreCooldown) {
+                    Messages.given_gkit.sendMessage(sender, placeholders);
+                }
+
+                cePlayer.giveGKit(gkit);
+                cePlayer.addCooldown(gkit);
+
+                Messages.received_gkit.sendMessage(safePlayer, placeholders);
             });
         }, () -> {
             final Map<String, String> placeholders = new HashMap<>();

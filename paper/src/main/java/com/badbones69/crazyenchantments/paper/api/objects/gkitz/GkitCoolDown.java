@@ -1,75 +1,62 @@
 package com.badbones69.crazyenchantments.paper.api.objects.gkitz;
 
-import java.util.Calendar;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-public class GkitCoolDown {
-    
-    private final GKitz gkit;
-    private final Calendar coolDownTime;
+public class GkitCoolDown extends AbstractCooldown {
+
+    private final long epochTimestamp;
 
     public GkitCoolDown() {
-        this.gkit = null;
-        this.coolDownTime = null;
+        this.epochTimestamp = 0L;
     }
     
     /**
-     * @param gkit The gkit this is tied to.
-     * @param coolDownTime When the cool-down ends.
+     * @param epochTimeStamp When the cool-down ends.
      */
-    public GkitCoolDown(GKitz gkit, Calendar coolDownTime) {
-        this.gkit = gkit;
-        this.coolDownTime = coolDownTime;
+    public GkitCoolDown(final long epochTimeStamp) {
+        this.epochTimestamp = epochTimeStamp;
     }
-    
-    public GKitz getGKitz() {
-        return this.gkit;
+
+    @Override
+    public long getCooldown() {
+        return this.epochTimestamp;
     }
-    
-    public Calendar getCoolDown() {
-        return this.coolDownTime;
+
+    @Override
+    public boolean isExpired() {
+        return Instant.now().isAfter(Instant.ofEpochMilli(this.epochTimestamp));
     }
-    
-    public boolean isCoolDownOver() {
-        return Calendar.getInstance().after(this.coolDownTime);
-    }
-    
-    public Map<String, String> getCoolDownLeft() {
-        long days = 0, hours = 0, minutes = 0, seconds = 0, total;
 
-        int second = 1000, minute = second*60, hour = minute*60, day = hour*24;
-
-        if (this.coolDownTime != null) {
-            total = this.coolDownTime.getTimeInMillis() - Calendar.getInstance().getTimeInMillis();
-
-            days = total / day;
-            total %= day;
-            hours = total / hour;
-            total %= hour;
-            minutes = total / minute;
-            total %= minute;
-            seconds = total / second;
-        }
-
+    @Override
+    public Map<String, String> getDisplay() {
         final Map<String, String> placeholders = new HashMap<>();
 
-        final String daily = String.valueOf(days);
-        final String hourly = String.valueOf(hours);
-        final String minutely = String.valueOf(minutes);
-        final String secondly = String.valueOf(seconds);
+        placeholders.put("%day%", "0");
+        placeholders.put("%hour%", "0");
+        placeholders.put("%minute%", "0");
+        placeholders.put("%second%", "0");
 
-        placeholders.put("%Day%", daily);
-        placeholders.put("%day%", daily);
+        if (this.epochTimestamp <= 0) {
+            return placeholders;
+        }
 
-        placeholders.put("%Hour%", hourly);
-        placeholders.put("%hour%", hourly);
+        final Instant now = Instant.now();
+        final Instant later = Instant.ofEpochMilli(this.epochTimestamp);
 
-        placeholders.put("%Minute%", minutely);
-        placeholders.put("%minute%", minutely);
+        if (now.isAfter(later)) {
+            return placeholders;
+        }
 
-        placeholders.put("%Second%", secondly);
-        placeholders.put("%second%", secondly);
+        final Duration duration = Duration.between(now, later);
+
+        placeholders.put("%day%", String.valueOf(duration.toDays()));
+        placeholders.put("%hour%", String.valueOf(duration.toHoursPart()));
+        placeholders.put("%minute%", String.valueOf(duration.toMinutesPart()));
+        placeholders.put("%second%", String.valueOf(duration.toSecondsPart()));
 
         return placeholders;
     }

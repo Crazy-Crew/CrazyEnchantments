@@ -24,7 +24,6 @@ import com.badbones69.crazyenchantments.paper.api.objects.CEPlayer;
 import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
 import com.badbones69.crazyenchantments.paper.api.objects.Category;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
-import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.badbones69.crazyenchantments.paper.api.utils.AttributeUtils;
 import com.badbones69.crazyenchantments.paper.api.utils.NumberUtils;
@@ -35,8 +34,6 @@ import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
-import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
-import com.ryderbelserion.fusion.paper.builders.folia.Scheduler;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import org.bukkit.Material;
 import org.bukkit.Server;
@@ -50,7 +47,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
-import org.spongepowered.configurate.serialize.SerializationException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -151,18 +147,9 @@ public class CrazyManager {
         final boolean isPatchingHealth = config.node("Settings", "Reset-Players-Max-Health").getBoolean(true);
 
         for (final Player player : this.server.getOnlinePlayers()) {
-            loadCEPlayer(player);
-
             if (isPatchingHealth) {
                 AttributeUtils.setHealth(player, 0);
             }
-
-            new FoliaScheduler(this.plugin, Scheduler.global_scheduler, TimeUnit.MINUTES) {
-                @Override
-                public void run() {
-                    backupCEPlayer(player);
-                }
-            }.runAtFixedRate(5, 5);
         }
 
         // Invalidate cached enchants.
@@ -297,7 +284,7 @@ public class CrazyManager {
                     final List<String> commands = StringUtils.getStringList(child.node("Commands"));
                     final List<String> items = StringUtils.getStringList(child.node("Items"));
                     final List<ItemStack> itemStacks = getInfoGKit(items);
-                    final String time = child.node("Time").getString("");
+                    final String time = child.node("Cooldown").getString("");
                     final boolean isAutoEquip = child.node("Auto-Equip").getBoolean(false);
 
                     itemStacks.addAll(getInfoGKit(StringUtils.getStringList(child.node("Fake-Items"))));
@@ -305,6 +292,7 @@ public class CrazyManager {
                     this.gkitz.put(id.toString(), new GKitz(
                             id.toString(),
                             displaySlot,
+                            displayLore,
                             time,
                             itemStack,
                             itemStacks,
@@ -375,103 +363,6 @@ public class CrazyManager {
         this.dusts.put(dust, itemBuilder);
     }
 
-    /**
-     * Only needs used when the player joins the server.
-     * This plugin does it automatically, so there is no need to use it unless you have to.
-     * @param player The player you wish to load.
-     */
-    public void loadCEPlayer(Player player) {
-        final CommentedConfigurationNode data = Files.DATA.getConfiguration();
-        final UUID uuid = player.getUniqueId();
-        final String asString = uuid.toString();
-
-        final Map<String, GkitCoolDown> cooldowns = new HashMap<>();
-
-        final CommentedConfigurationNode section = data.node(asString, "GKitz");
-
-        for (final GKitz kit : getGKitz()) {
-            final CommentedConfigurationNode gkitz = section.node("GKitz");
-
-            final String kitName = kit.getName();
-
-            if (!gkitz.hasChild(kitName)) {
-                continue;
-            }
-
-            final CommentedConfigurationNode type = gkitz.node(kitName);
-
-            final Calendar calendar = Calendar.getInstance();
-
-            calendar.setTimeInMillis(type.getLong());
-
-            cooldowns.put(kitName.toLowerCase(), new GkitCoolDown(kit, calendar));
-        }
-
-        addCEPlayer(uuid, new CEPlayer(player.getName(), uuid, cooldowns));
-    }
-
-    /**
-     * Only needs used when the player leaves the server.
-     * This plugin removes the player automatically, so don't use this method unless needed for some reason.
-     * @param player Player you wish to remove.
-     */
-    public void unloadCEPlayer(Player player) {
-        final CommentedConfigurationNode data = Files.DATA.getConfiguration();
-
-        final String playerName = player.getName();
-        final UUID uuid = player.getUniqueId();
-
-        final CommentedConfigurationNode section = data.node(uuid.toString(), "GKitz");
-
-        getCEPlayer(uuid).ifPresent(cePlayer -> {
-            for (final GkitCoolDown cooldown : cePlayer.getCoolDowns()) {
-                final String kitName = cooldown.getGKitz().getName();
-
-                try {
-                    section.node(kitName).set(cooldown.getCoolDown().getTimeInMillis());
-                } catch (final SerializationException exception) {
-                    this.fusion.log(true, Level.error, "Failed to set cooldown for the kit %s for player %s", kitName, playerName);
-                }
-            }
-
-            Files.DATA.save();
-
-            removeCEPlayer(uuid);
-        });
-    }
-
-    /**
-     * This backup all the players data stored by this plugin.
-     * @param player The player you wish to back up.
-     */
-    public void backupCEPlayer(Player player) {
-        getCEPlayer(player).ifPresent(this::backupCEPlayer);
-    }
-
-    /**
-     * This backup all the players data stored by this plugin.
-     * @param cePlayer The player you wish to back up.
-     */
-    private void backupCEPlayer(CEPlayer cePlayer) {
-        final CommentedConfigurationNode data = Files.DATA.getConfiguration();
-
-        final String uuid = cePlayer.getUuid().toString();
-        final String playerName = cePlayer.getPlayerName();
-        final CommentedConfigurationNode section = data.node(uuid, "GKitz");
-
-        for (final GkitCoolDown cooldown : cePlayer.getCoolDowns()) {
-            final String kitName = cooldown.getGKitz().getName();
-
-            try {
-                section.node(kitName).set(cooldown.getCoolDown().getTimeInMillis());
-            } catch (final SerializationException exception) {
-                this.fusion.log(true, Level.error, "Failed to set cooldown for the kit %s for player %s", kitName, playerName);
-            }
-        }
-
-        Files.DATA.save();
-    }
-
     public boolean checkVanillaLimit() {
         return this.checkVanillaLimit;
     }
@@ -506,11 +397,21 @@ public class CrazyManager {
      * @param player The player you want to get as a CEPlayer.
      * @return The player but as a CEPlayer. Will return null if not found.
      */
-    public Optional<CEPlayer> getCEPlayer(Player player) {
+    public Optional<CEPlayer> getCEPlayer(final Player player) {
         return getCEPlayer(player.getUniqueId());
     }
 
-    public Optional<CEPlayer> getCEPlayer(UUID uuid) {
+    public void loadCEPlayer(final Player player) {
+        final UUID uuid = player.getUniqueId();
+
+        this.players.put(uuid, new CEPlayer(uuid));
+    }
+
+    public void unloadCEPlayer(final Player player) {
+        this.players.remove(player.getUniqueId());
+    }
+
+    public Optional<CEPlayer> getCEPlayer(final UUID uuid) {
         return Optional.ofNullable(this.players.get(uuid));
     }
 

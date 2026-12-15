@@ -5,6 +5,9 @@ import com.badbones69.crazyenchantments.paper.Methods;
 import com.badbones69.crazyenchantments.paper.api.enums.CEnchantments;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
+import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractPlayer;
+import com.ryderbelserion.crazyenchantments.common.storage.StorageHolder;
 import com.ryderbelserion.fusion.paper.builders.folia.Scheduler;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -13,9 +16,6 @@ import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -23,38 +23,39 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 //todo() register gkit permissions
-public class CEPlayer {
+public class CEPlayer extends AbstractPlayer {
 
     private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
 
+    private final CrazyEnchantmentsPlugin platform = this.plugin.getPlatform();
+
+    private final StorageHolder holder = this.platform.getHolder();
+
     private final Server server = this.plugin.getServer();
 
-    private final Map<String, GkitCoolDown> cooldowns;
+    private final Set<CEnchantments> onCooldown = ConcurrentHashMap.newKeySet();
     private final String playerName;
-    private final UUID uuid;
     private Double rageMultiplier;
     private boolean hasRage;
     private int rageLevel;
     private ScheduledTask rageTask;
-    private final Set<CEnchantments> onCooldown = ConcurrentHashMap.newKeySet();
     
     /**
      * Used to make a new CEPlayer.
      * @param uuid The player uuid.
-     * @param cooldowns The cool-downs the player has.
      */
-    public CEPlayer(String player, UUID uuid, Map<String, GkitCoolDown> cooldowns) {
-        this.cooldowns = cooldowns;
+    public CEPlayer(final String player, final UUID uuid) {
+        super(uuid);
+
         this.hasRage = false;
         this.rageLevel = 0;
         this.rageMultiplier = 0.0;
         this.rageTask = null;
         this.playerName = player;
-        this.uuid = uuid;
     }
 
-    public CEPlayer(UUID uuid, Map<String, GkitCoolDown> cooldowns) {
-        this("Unavailable", uuid, cooldowns);
+    public CEPlayer(final UUID uuid) {
+        this("N/A", uuid);
     }
     
     /**
@@ -81,9 +82,15 @@ public class CEPlayer {
         getPlayer().ifPresent(player -> {
             final EntityEquipment equipment = player.getEquipment();
 
-            for (ItemStack item : kit.getKitItems(player)) {
+            for (final ItemStack item : kit.getKitItems(player)) {
+                if (item.isEmpty()) {
+                    continue;
+                }
+
+                final String itemType = item.getType().toString();
+
                 if (kit.canAutoEquip()) {
-                    switch (item.getType().toString().contains("_") ? item.getType().toString().toLowerCase().split("_")[1] : "No") {
+                    switch (itemType.contains("_") ? itemType.toLowerCase().split("_")[1] : "No") {
                         case "helmet" -> {
                             if (equipment.getHelmet().isEmpty()) break;
 
@@ -91,6 +98,7 @@ public class CEPlayer {
 
                             continue;
                         }
+
                         case "chestplate" -> {
                             if (equipment.getChestplate().isEmpty()) break;
 
@@ -98,6 +106,7 @@ public class CEPlayer {
 
                             continue;
                         }
+
                         case "leggings" -> {
                             if (equipment.getLeggings().isEmpty()) break;
 
@@ -105,6 +114,7 @@ public class CEPlayer {
 
                             continue;
                         }
+
                         case "boots" -> {
                             if (equipment.getBoots().isEmpty()) break;
 
@@ -113,7 +123,6 @@ public class CEPlayer {
                             continue;
                         }
                     }
-
                 }
 
                 Methods.addItemToInventory(player, item);
@@ -148,7 +157,7 @@ public class CEPlayer {
 
         final Player player = optional.get();
 
-        return player.hasPermission("crazyenchantments.bypass.gkitz") || player.hasPermission("crazyenchantments.gkitz." + kit.getName().toLowerCase());
+        return player.hasPermission("crazyenchantments.bypass.gkitz") || player.hasPermission("crazyenchantments.gkitz." + kit.getTinyName());
     }
     
     /**
@@ -156,91 +165,38 @@ public class CEPlayer {
      * @param kit The gkit you want to check.
      * @return True if they don't have a cool-down, and they have permission.
      */
-    public boolean canUseGKit(GKitz kit) {
-        final Optional<Player> optional = getPlayer();
-
-        if (optional.isEmpty()) {
-            return true;
-        }
-
-        final Player player = optional.get();
-
+    public boolean hasCooldown(final Player player, final GKitz kit) {
         if (player.hasPermission("crazyenchantments.bypass.gkitz")) {
-            return true;
-        } else {
-            if (player.hasPermission("crazyenchantments.gkitz." + kit.getName().toLowerCase())) {
-                for (GkitCoolDown gkitCooldown : getCoolDowns()) {
-                    if (gkitCooldown.getGKitz() == kit) return gkitCooldown.isCoolDownOver();
-                }
-            } else {
-                return false;
-            }
+            return false; // if they have permission, they don't have a cooldown
         }
 
-        return true;
-    }
-    
-    /**
-     * Get all the cool-downs the player has.
-     * @return The cool-downs the player has.
-     */
-    public List<GkitCoolDown> getCoolDowns() {
-        return this.cooldowns.values().stream().toList();
+        return this.holder.hasKitCooldown(player.getUniqueId(), kit);
     }
     
     /**
      * Get a cool-down of a gkit.
+     *
      * @param kit The gkit you are checking.
      * @return The cool-down object the player has.
      */
-    public GkitCoolDown getCoolDown(GKitz kit) {
-        return this.cooldowns.getOrDefault(kit.getName().toLowerCase(), null);
-    }
-    
-    /**
-     * Add a cool-down to a player.
-     * @param gkitCoolDown The cool-down you are adding.
-     */
-    public void addCoolDown(GkitCoolDown gkitCoolDown) {
-        final String name = gkitCoolDown.getGKitz().getName();
-
-        this.cooldowns.put(name.toLowerCase(), gkitCoolDown);
+    public GkitCoolDown getCooldown(final GKitz kit) {
+        return this.holder.getKitCooldown(this.uuid, kit);
     }
     
     /**
      * Add a cool-down of a gkit to a player.
      * @param kit The gkit you want to get the cool-down for.
      */
-    public void addCoolDown(GKitz kit) {
-        Calendar coolDown = Calendar.getInstance();
-
-        for (String i : kit.getCooldown().toLowerCase().split(" ")) {
-            if (i.contains("d")) coolDown.add(Calendar.DATE, Integer.parseInt(i.replace("d", "")));
-
-            if (i.contains("h")) coolDown.add(Calendar.HOUR, Integer.parseInt(i.replace("h", "")));
-
-            if (i.contains("m")) coolDown.add(Calendar.MINUTE, Integer.parseInt(i.replace("m", "")));
-
-            if (i.contains("s")) coolDown.add(Calendar.SECOND, Integer.parseInt(i.replace("s", "")));
-        }
-
-        addCoolDown(new GkitCoolDown(kit, coolDown));
-    }
-    
-    /**
-     * Remove a cool-down from a player.
-     * @param gkitCoolDown The cool-down you want to remove.
-     */
-    public void removeCoolDown(GkitCoolDown gkitCoolDown) {
-        this.cooldowns.remove(gkitCoolDown.getGKitz().getName().toLowerCase());
+    public void addCooldown(final GKitz kit) {
+        this.holder.addKitCooldown(this.uuid, kit);
     }
     
     /**
      * Remove a cool-down from a player.
      * @param kit The gkit cool-down you want to remove.
      */
-    public void removeCoolDown(GKitz kit) {
-        this.cooldowns.remove(kit.getName().toLowerCase());
+    public void removeCooldown(final GKitz kit) {
+        this.holder.removeKitCooldown(this.uuid, kit);
     }
     
     /**
@@ -254,7 +210,7 @@ public class CEPlayer {
      * Set the player's rage damage multiplier.
      * @param rageMultiplier The player's new rage damage multiplier.
      */
-    public void setRageMultiplier(Double rageMultiplier) {
+    public void setRageMultiplier(final double rageMultiplier) {
         this.rageMultiplier = rageMultiplier;
     }
     

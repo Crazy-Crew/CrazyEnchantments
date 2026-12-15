@@ -16,7 +16,6 @@ public enum Files {
     CONFIG(FileType.YAML, "config.yml"),
     BLOCKLIST(FileType.YAML, "BlockList.yml"),
     HEADMAP(FileType.YAML, "HeadMap.yml"),
-    DATA(FileType.YAML, "Data.yml"),
     ENCHANTMENTS(FileType.YAML, "Enchantments.yml"),
     GKITZ(FileType.YAML, "GKitz.yml"),
     MESSAGES(FileType.YAML, "Messages.yml"),
