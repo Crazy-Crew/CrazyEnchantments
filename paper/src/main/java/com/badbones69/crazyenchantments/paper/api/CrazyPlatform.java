@@ -127,7 +127,6 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
         List.of(
                 "BlockList.yml",
                 "config.yml",
-                "Data.yml",
                 "Enchantment-Types.yml",
                 "Enchantments.yml",
                 "GKitz.yml",
