@@ -10,7 +10,9 @@ import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
+import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.persistence.PersistentDataContainerView;
@@ -87,6 +89,8 @@ public class KitsMenu extends InventoryBuilder {
 
         private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
 
+        private final FusionPaper fusion = FusionProvider.api();
+
         private final CrazyManager crazyManager = this.plugin.getCrazyManager();
 
         @EventHandler(ignoreCancelled = true)
@@ -141,9 +145,10 @@ public class KitsMenu extends InventoryBuilder {
                 }
 
                 final Map<String, String> placeholders = new HashMap<>();
+                final String name = kit.getName();
 
-                placeholders.put("%Kit%", kit.getName());
-                placeholders.put("%kit%", kit.getName());
+                placeholders.put("%Kit%", name);
+                placeholders.put("%kit%", name);
 
                 if (!cePlayer.hasGkitPermission(kit)) {
                     Messages.no_gkit_permission.sendMessage(player, placeholders);
@@ -155,6 +160,8 @@ public class KitsMenu extends InventoryBuilder {
                     final Map<String, String> clone = new HashMap<>(placeholders);
 
                     clone.putAll(cePlayer.getCooldown(kit).getDisplay());
+
+                    clone.put("%cooldown%", this.fusion.replacePlaceholders(kit.getCooldownFormat(), clone));
 
                     Messages.still_in_cooldown.sendMessage(player, clone);
 

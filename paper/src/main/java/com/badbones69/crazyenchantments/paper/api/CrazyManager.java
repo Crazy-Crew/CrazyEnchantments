@@ -284,6 +284,7 @@ public class CrazyManager {
                     final List<String> commands = StringUtils.getStringList(child.node("Commands"));
                     final List<String> items = StringUtils.getStringList(child.node("Items"));
                     final List<ItemStack> itemStacks = getInfoGKit(items);
+                    final String cooldownFormat = child.node("Cooldown-Format").getString("%day%d, %hour%h, %minute%m, %second%s");
                     final String time = child.node("Cooldown").getString("");
                     final boolean isAutoEquip = child.node("Auto-Equip").getBoolean(false);
 
@@ -293,6 +294,7 @@ public class CrazyManager {
                             id.toString(),
                             displaySlot,
                             displayLore,
+                            cooldownFormat,
                             time,
                             itemStack,
                             itemStacks,

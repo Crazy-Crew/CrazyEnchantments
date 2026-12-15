@@ -82,7 +82,7 @@ Messages:
   Break-Enchantment-Shop-Sign: '{prefix}<red>You have removed a Crazy Enchantment Shop Sign.'
   Send-Enchantment-Book: '{prefix}<gray>You have sent <gold>%player% <gray>a Crazy Enchantment Book.'
   Not-A-GKit: '{prefix}<red>%kit% is not a GKit.'
-  Still-In-Cooldown: '{prefix}<red>You still have %day%d %hour%h %minute%m %second%s cool-down left on %kit%<red>.'
+  Still-In-Cooldown: '{prefix}<red>You still have %cooldown% cool-down left on %kit%<red>.'
   Given-GKit: '{prefix}<gray>You have given <gold>%player%<gray> a %kit%<gray> GKit.'
   Received-GKit: '{prefix}<gray>You have received a %kit%<gray> GKit.'
   No-GKit-Permission: '{prefix}<red>You do not have permission to use the %kit% GKit.'

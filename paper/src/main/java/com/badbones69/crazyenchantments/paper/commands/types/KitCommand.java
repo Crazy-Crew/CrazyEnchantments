@@ -5,6 +5,8 @@ import com.badbones69.crazyenchantments.paper.api.CrazyManager;
 import com.badbones69.crazyenchantments.paper.api.builders.types.gkitz.KitsMenu;
 import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
 import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
+import com.ryderbelserion.fusion.api.FusionProvider;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import dev.triumphteam.cmd.bukkit.annotation.Permission;
 import dev.triumphteam.cmd.core.annotations.Command;
 import dev.triumphteam.cmd.core.annotations.Suggestion;
@@ -21,6 +23,8 @@ import java.util.Optional;
 public class KitCommand {
 
     private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
+
+    private final FusionPaper fusion = FusionProvider.api();
 
     private final CrazyManager crazyManager = this.plugin.getCrazyManager();
 
@@ -105,7 +109,13 @@ public class KitCommand {
                 }
 
                 if (cePlayer.hasCooldown(safePlayer, gkit)) {
-                    Messages.still_in_cooldown.sendMessage(sender, placeholders);
+                    final Map<String, String> clone = new HashMap<>(placeholders);
+
+                    clone.putAll(cePlayer.getCooldown(gkit).getDisplay());
+
+                    clone.put("%cooldown%", this.fusion.replacePlaceholders(gkit.getCooldownFormat(), clone));
+
+                    Messages.still_in_cooldown.sendMessage(sender, clone);
 
                     return;
                 }

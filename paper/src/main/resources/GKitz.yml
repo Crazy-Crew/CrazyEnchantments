@@ -56,10 +56,13 @@ GKitz: #GKit options.
         - '<gray>into battle by a great hero.'
         - ''
         - '<gray>Cooldown: <gold>24 Hours'
-        - '<gray>Available in: <gold>%day%d, %hour%h, %minute%m, %second%s'
+        - '<gray>Available in: <gold>%cooldown%'
         - '<gray><b>(<gold><b>!<gray><b>) <gray>Right click to preview'
     Auto-Equip: false #If armor is auto equipped onto the player if the slots are available.
-    Cooldown: '24h' #Cooldown for the GKit. Available options d - Day, h - Hour, m - Minute, s - Second
+    # The cooldown format for papi, or in the lore.
+    # The placeholder would be %cooldown% when used in the lore above, or when using the papi placeholders.
+    Cooldown-Format: '<red>%day%d, %hour%h, %minute%m, %second%s</red>'
+    Cooldown: '24h' # Cooldown for the GKit. Available options d - Day, h - Hour, m - Minute, s - Second
     Items: #The items that are given the players.
       - 'Item:DIAMOND_HELMET, Amount:1, Name:<gold><b>Hero Helmet, Protection:4, Respiration:3, Thorns:3, Aqua_Affinity:1, Overload:1-5, Hulk:2-5, Glowing:0-1, Implants:0-5, Lore:<green>A special helmet worn by a great hero.,<green>Take special care of this.'
       - 'Item:DIAMOND_CHESTPLATE, Amount:1, Name:<gold><b>Hero Chestplate, Protection:4, Thorns:3, Overload:0-5, Hulk:2-5, Lore:<green>A special chestplate worn by a great hero.,<green>Take special care of this.'
@@ -86,9 +89,12 @@ GKitz: #GKit options.
         - '<gray>into battle by a peace keeper.'
         - ''
         - '<gray>Cooldown: <gold>24 Hours'
-        - '<gray>Available in: <gold>%day%d, %hour%h, %minute%m, %second%s'
+        - '<gray>Available in: <gold>%cooldown%'
         - '<gray><b>(<blue><b>!<gray><b>) <gray>Right click to preview'
     Auto-Equip: false
+    # The cooldown format for papi, or in the lore.
+    # The placeholder would be %cooldown% when used in the lore above, or when using the papi placeholders.
+    Cooldown-Format: '<green>%day%d, %hour%h, %minute%m, %second%s</green>'
     Cooldown: '24h'
     Items:
       # An example of how to use Item-Model here.
@@ -118,9 +124,12 @@ GKitz: #GKit options.
         - '<gray>into battle by an evil villain.'
         - ''
         - '<gray>Cooldown: <gold>24 Hours'
-        - '<gray>Available in: <gold>%day%d, %hour%h, %minute%m, %second%s'
+        - '<gray>Available in: <gold>%cooldown%'
         - '<gray><b>(<dark_red><b>!<gray><b>) <gray>Right click to preview'
     Auto-Equip: false
+    # The cooldown format for papi, or in the lore.
+    # The placeholder would be %cooldown% when used in the lore above, or when using the papi placeholders.
+    Cooldown-Format: '<yellow>%day%d, %hour%h, %minute%m, %second%s</yellow>'
     Cooldown: '24h'
     Items:
       - 'Item:DIAMOND_HELMET, Amount:1, Name:<dark_red><b>Villain Helmet, Protection:4, Respiration:3, Thorns:3, Aqua_Affinity:1, Overload:1-5, Hulk:2-5, Glowing:0-1, Implants:0-5, Lore:<red>A special helmet worn by a evil villain.,<red>Take special care of this.'

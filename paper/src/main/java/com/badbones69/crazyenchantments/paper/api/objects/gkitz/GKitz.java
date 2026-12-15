@@ -41,8 +41,8 @@ public class GKitz extends AbstractKit {
      * @param itemStrings The items as a string.
      * @param autoEquip This is if the armor equips when given.
      */
-    public GKitz(String name, int slot, List<String> lore, String cooldown, ItemStack displayItem, List<ItemStack> preview, List<String> commands, List<String> itemStrings, boolean autoEquip) {
-        super(name, cooldown);
+    public GKitz(String name, int slot, List<String> lore, String cooldownFormat, String cooldown, ItemStack displayItem, List<ItemStack> preview, List<String> commands, List<String> itemStrings, boolean autoEquip) {
+        super(name, cooldownFormat, cooldown);
 
         this.slot = slot;
         this.preview = preview;

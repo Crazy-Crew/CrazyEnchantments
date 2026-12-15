@@ -6,16 +6,22 @@ import java.util.Locale;
 
 public abstract class AbstractKit {
 
+    protected final String cooldownFormat;
     protected final String kitName;
     protected final String cooldown;
 
-    public AbstractKit(final String kitName, final String cooldown) {
+    public AbstractKit(final String kitName, final String cooldownFormat, final String cooldown) {
+        this.cooldownFormat = cooldownFormat;
         this.cooldown = cooldown;
         this.kitName = kitName;
     }
 
     public String getTinyName() {
         return getName().toLowerCase();
+    }
+
+    public String getCooldownFormat() {
+        return this.cooldownFormat;
     }
 
     public long getCooldown() { // gets epoch version of cooldown from gkit file.

@@ -53,7 +53,7 @@ public final class SimplePlaceholder implements AbstractPlaceholder {
 
                 final GkitCoolDown cooldown = this.holder.getKitCooldown(this.uuid, kit);
 
-                return Optional.of(this.fusion.replacePlaceholders("%day%d %hour%h %minute%m %second%s", cooldown.getDisplay()));
+                return Optional.of(this.fusion.replacePlaceholders(kit.getCooldownFormat(), cooldown.getDisplay()));
             }
 
             return Optional.empty();
