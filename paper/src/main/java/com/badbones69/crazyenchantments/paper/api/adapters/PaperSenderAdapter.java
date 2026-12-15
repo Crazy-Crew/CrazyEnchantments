@@ -98,7 +98,6 @@ public class PaperSenderAdapter extends ISenderAdapter<Component, Audience> {
 
         if (!prefix.isEmpty()) {
             map.putIfAbsent("{prefix}", prefix);
-            map.putIfAbsent("%prefix%", prefix);
             map.putIfAbsent("%Prefix%", prefix);
         }
 
@@ -127,7 +126,6 @@ public class PaperSenderAdapter extends ISenderAdapter<Component, Audience> {
 
         if (!prefix.isEmpty()) {
             map.putIfAbsent("{prefix}", prefix);
-            map.putIfAbsent("%prefix%", prefix);
             map.putIfAbsent("%Prefix%", prefix);
         }
 

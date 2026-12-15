@@ -333,7 +333,6 @@ public class ScrollListener implements Listener {
         final Map<String, String> placeholders = new HashMap<>(); // creates hashmap.
 
         placeholders.putIfAbsent("%Amount%", amount); // adds values
-        placeholders.putIfAbsent("%amount%", amount); // adds values
 
         final Component builtSuffix = this.fusion.asComponent(this.items.getSuffix(), placeholders); // build suffix
 

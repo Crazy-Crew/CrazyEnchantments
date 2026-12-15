@@ -52,14 +52,16 @@ public class KitCommand {
     @Syntax("/gkitz reset <kit> [player]")
     public void reset(final CommandSender sender, @Suggestion("kits") final String kit, final Player player) {
         Optional.ofNullable(this.crazyManager.getGKitFromName(kit)).ifPresentOrElse(gkit -> {
+            final String name = gkit.getName();
+
             this.crazyManager.getCEPlayer(player.getUniqueId()).ifPresent(cePlayer -> {
                 cePlayer.removeCooldown(gkit);
 
                 final Map<String, String> placeholders = new HashMap<>();
 
                 placeholders.put("%Player%", player.getName());
-                placeholders.put("%Gkit%", gkit.getName());
-                placeholders.put("%Kit%", gkit.getName());
+                placeholders.put("%Gkit%", name);
+                placeholders.put("%Kit%", name);
 
                 Messages.reset_gkit.sendMessage(sender, placeholders);
             });
@@ -92,13 +94,14 @@ public class KitCommand {
         final boolean ignoreCooldown = safePlayer.hasPermission("crazyenchantments.gkitz.give");
 
         Optional.ofNullable(this.crazyManager.getGKitFromName(kit)).ifPresentOrElse(gkit -> {
+            final String name = gkit.getName();
+
             this.crazyManager.getCEPlayer(safePlayer.getUniqueId()).ifPresent(cePlayer -> {
                 final Map<String, String> placeholders = new HashMap<>();
 
                 placeholders.put("%Player%", safePlayer.getName());
-                placeholders.put("%Gkit%", gkit.getName());
-                placeholders.put("%Kit%", gkit.getName());
-                placeholders.put("%kit%", gkit.getName());
+                placeholders.put("%Gkit%", name);
+                placeholders.put("%Kit%", name);
 
                 placeholders.putAll(cePlayer.getCooldown(gkit).getDisplay());
 

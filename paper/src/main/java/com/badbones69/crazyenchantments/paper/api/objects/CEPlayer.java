@@ -8,6 +8,8 @@ import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
 import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractPlayer;
 import com.ryderbelserion.crazyenchantments.common.storage.StorageHolder;
+import com.ryderbelserion.fusion.api.FusionProvider;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.Scheduler;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -16,6 +18,7 @@ import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -26,6 +29,8 @@ import java.util.concurrent.TimeUnit;
 public class CEPlayer extends AbstractPlayer {
 
     private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
+
+    private final FusionPaper fusion = FusionProvider.api();
 
     private final CrazyEnchantmentsPlugin platform = this.plugin.getPlatform();
 
@@ -136,7 +141,7 @@ public class CEPlayer extends AbstractPlayer {
                     final ConsoleCommandSender sender = server.getConsoleSender();
 
                     for (final String cmd : kit.getCommands()) {
-                        server.dispatchCommand(sender, cmd.replace("%Player%", name).replace("%player%", name));
+                        server.dispatchCommand(sender, fusion.replacePlaceholders(cmd, Map.of("%Player%", name)));
                     }
                 }
             }.runNow();

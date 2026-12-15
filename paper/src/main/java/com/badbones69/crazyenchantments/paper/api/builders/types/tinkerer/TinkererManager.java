@@ -11,7 +11,9 @@ import com.badbones69.crazyenchantments.paper.api.objects.CEBook;
 import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
+import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
+import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemEnchantments;
 import io.papermc.paper.persistence.PersistentDataContainerView;
@@ -33,6 +35,8 @@ import java.util.Map;
 public class TinkererManager {
 
     private static final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
+
+    private static final FusionPaper fusion = FusionProvider.api();
 
     private static final CrazyPlatform platform = plugin.getPlatform();
 
@@ -84,7 +88,7 @@ public class TinkererManager {
         final List<String> lore = new ArrayList<>();
 
         for (String line : StringUtils.getStringList(config.node("Settings", "BottleOptions", "Lore"))) {
-            lore.add(line.replace("%Total%", amount).replace("%total%", amount));
+            lore.add(fusion.replacePlaceholders(line, Map.of("%Total%", amount)));
         }
 
         return new ItemBuilder().setMaterial(id).setName(name).setItemModel(
