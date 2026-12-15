@@ -8,11 +8,12 @@ import com.badbones69.crazyenchantments.paper.api.enums.ShopOption;
 import com.badbones69.crazyenchantments.paper.api.objects.CEOption;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
+import com.badbones69.crazyenchantments.paper.support.placeholders.PlaceholderAPISupport;
 import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.support.SupportUtils;
 import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
-import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
 import com.ryderbelserion.fusion.api.enums.Level;
+import com.ryderbelserion.fusion.core.registry.mods.ModSupport;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import net.kyori.adventure.audience.Audience;
@@ -73,6 +74,10 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
         this.crazyItems.init();
 
         loadExamples();
+
+        if (this.fusion.isModReady(ModSupport.placeholder_api)) {
+            new PlaceholderAPISupport().register();
+        }
     }
 
     @Override
