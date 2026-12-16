@@ -13,6 +13,7 @@ import com.badbones69.crazyenchantments.paper.support.SupportUtils;
 import com.google.gson.Gson;
 import com.ryderbelserion.crazyenchantments.common.utils.ComponentUtils;
 import com.ryderbelserion.crazyenchantments.common.utils.RandomUtils;
+import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
 import com.ryderbelserion.fusion.paper.utils.ItemUtils;
@@ -48,9 +49,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.random.RandomGenerator;
 
 public class Methods {
 
@@ -102,23 +105,14 @@ public class Methods {
         return component;
     }
 
-    public static int getRandomNumber(String range) {
-        int number = 1;
-        String[] split = range.split("-");
+    public static int getRandomNumber(final String range) {
+        final String[] split = range.split("-");
 
-        if (NumberUtils.isInt(split[0]) && NumberUtils.isInt(split[1])) {
-            int max = Integer.parseInt(split[1]) + 1;
-            int min = Integer.parseInt(split[0]);
-
-            number = getRandomNumber(min, max);
-
-        }
-
-        return number;
+        return getRandomNumber(StringUtils.tryParseInt(split[0]).orElse(1).intValue(), StringUtils.tryParseInt(split[1]).orElse(10).intValue());
     }
 
-    public static int getRandomNumber(int min, int max) {
-        return min + ThreadLocalRandom.current().nextInt(max - min);
+    public static int getRandomNumber(final int min, final int max) {
+        return ThreadLocalRandom.current().nextInt(Math.max(1, min), max);
     }
 
     public static boolean hasPermission(CommandSender sender, String perm, boolean toggle) {
