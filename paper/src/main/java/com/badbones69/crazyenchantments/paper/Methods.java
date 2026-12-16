@@ -112,7 +112,7 @@ public class Methods {
     public static int getRandomNumber(final String range) {
         final String[] split = range.split("-");
 
-        return getRandomNumber(StringUtils.tryParseInt(split[0]).orElse(1).intValue(), StringUtils.tryParseInt(split[1]).orElse(10).intValue());
+        return getRandomNumber(StringUtils.tryParseInt(split[0]).orElse(1).intValue(), StringUtils.tryParseInt(split[1]).orElse(10).intValue()+1);
     }
 
     public static int getRandomNumber(final int min, final int max) {
