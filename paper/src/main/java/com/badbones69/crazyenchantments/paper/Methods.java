@@ -4,6 +4,9 @@ import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.builders.types.MenuManager;
 import com.badbones69.crazyenchantments.paper.api.economy.Currency;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
+import com.google.common.base.Function;
+import com.google.common.base.Functions;
+import com.google.common.collect.ImmutableMap;
 import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
 import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.objects.enchants.EnchantmentType;
@@ -43,6 +46,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -435,9 +439,9 @@ public class Methods {
             if (support.isFriendly(shooter, livingEntity)) continue;
 
             final EntityDamageEvent event = new EntityDamageEvent(livingEntity, EntityDamageEvent.DamageCause.ENTITY_EXPLOSION, DamageSource.builder(DamageType.EXPLOSION)
-                    .withCausingEntity(shooter).withDirectEntity(arrow).build(), 5D);
+                    .withCausingEntity(shooter).withDirectEntity(arrow).build(), new EnumMap<>(ImmutableMap.of(EntityDamageEvent.DamageModifier.BASE, 5D)), new EnumMap<>(ImmutableMap.of(EntityDamageEvent.DamageModifier.BASE, Functions.constant(-0.0))));
 
-            pluginManager.callEvent(event);
+            pluginManager.callEvent(event); //todo() don't even think we need this anymore idk yet, still thinking.
 
             if (event.isCancelled()) continue;
 
