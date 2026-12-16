@@ -14,6 +14,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.persistence.PersistentDataType;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -62,15 +65,24 @@ public class SlotCrystalListener implements Listener {
             enchantableMaterials.addAll(enchantmentType.getEnchantableMaterials());
         }
 
-        if (!enchantableMaterials.contains(item.getType())) return;
+        if (!enchantableMaterials.contains(item.getType())) {
+            return;
+        }
 
-        crystalItem.setAmount(crystalItem.getAmount() - 1);
-        event.getCursor().setAmount(crystalItem.getAmount());
-        event.setCurrentItem(this.crazyManager.changeEnchantmentLimiter(item, -1));
+        final ItemStack cursor = event.getCursor();
+
+        crystalItem.setAmount(crystalItem.getAmount()-1);
+        cursor.setAmount(crystalItem.getAmount());
+
+        final ItemStack itemStack = this.crazyManager.changeEnchantmentLimiter(item, 1);
+
+        event.setCurrentItem(itemStack);
 
         final Map<String, String> placeholders = new HashMap<>();
 
-        placeholders.put("%slot%", String.valueOf(-(limiter - 1)));
+        final int slots = itemStack.getPersistentDataContainer().getOrDefault(DataKeys.limit_reducer.getNamespacedKey(), PersistentDataType.INTEGER, 0);
+
+        placeholders.put("%slot%", String.valueOf(slots));
         placeholders.put("%maxEnchants%", String.valueOf(maxEnchants));
         placeholders.put("%enchantAmount%", String.valueOf(enchAmount));
         placeholders.put("baseEnchants", String.valueOf(baseEnchants));
