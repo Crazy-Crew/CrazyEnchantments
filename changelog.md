@@ -19,3 +19,4 @@ If you have issues with the new database system. Submit a bug report!
 - `Chance-System.Base` in Enchantments.yml being replaced by `Increase`, and `Increase` not being applied.
 - Issue where /ce spawn was not working properly at all.
 - Messages from Messages.yml were not updating due to invalid paths provided.
+- Slot Crystal was not applying to the item.
