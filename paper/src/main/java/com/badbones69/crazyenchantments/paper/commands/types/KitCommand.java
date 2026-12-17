@@ -5,6 +5,7 @@ import com.badbones69.crazyenchantments.paper.api.CrazyManager;
 import com.badbones69.crazyenchantments.paper.api.builders.types.gkitz.KitsMenu;
 import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
 import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import dev.triumphteam.cmd.bukkit.annotation.Permission;
@@ -103,7 +104,10 @@ public class KitCommand {
                 placeholders.put("%Gkit%", name);
                 placeholders.put("%Kit%", name);
 
-                placeholders.putAll(cePlayer.getCooldown(gkit).getDisplay());
+                final AbstractCooldown cooldown = cePlayer.getCooldown(gkit);
+
+                placeholders.putAll(cooldown.getDisplay());
+                placeholders.put("%cooldown%", this.fusion.replacePlaceholders(gkit.getCooldownFormat(), placeholders));
 
                 if (!cePlayer.hasGkitPermission(gkit)) {
                     Messages.no_gkit_permission.sendMessage(sender, placeholders);
@@ -111,14 +115,8 @@ public class KitCommand {
                     return;
                 }
 
-                if (!cePlayer.isExpired(safePlayer, gkit)) {
-                    final Map<String, String> clone = new HashMap<>(placeholders);
-
-                    clone.putAll(cePlayer.getCooldown(gkit).getDisplay());
-
-                    clone.put("%cooldown%", this.fusion.replacePlaceholders(gkit.getCooldownFormat(), clone));
-
-                    Messages.still_in_cooldown.sendMessage(sender, clone);
+                if (!cooldown.isExpired()) {
+                    Messages.still_in_cooldown.sendMessage(sender, placeholders);
 
                     return;
                 } else {

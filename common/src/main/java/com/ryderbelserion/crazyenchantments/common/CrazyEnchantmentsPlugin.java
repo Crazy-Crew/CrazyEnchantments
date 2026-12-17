@@ -6,6 +6,7 @@ import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
 import com.ryderbelserion.crazyenchantments.common.api.sender.ISenderAdapter;
 import com.ryderbelserion.crazyenchantments.common.storage.StorageHolder;
 import com.ryderbelserion.crazyenchantments.common.storage.StorageManager;
+import com.ryderbelserion.crazyenchantments.common.storage.cache.CacheManager;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.core.FusionCore;
@@ -37,6 +38,7 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
     public abstract <T extends AbstractCooldown> T mapCooldown(final long timestamp);
 
     protected StorageHolder storageHolder;
+    protected CacheManager cacheManager;
     protected FileManager fileManager;
 
     public void loadMessages() {
@@ -68,6 +70,8 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
         this.fileManager = this.fusion.getFileRegistry();
 
+        this.cacheManager = new CacheManager(this);
+
         this.storageHolder = new StorageManager(this).init();
 
         EnchantmentProvider.register(this);
@@ -95,6 +99,10 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
     public @NonNull F getFusion() {
         return this.fusion;
+    }
+
+    public @NonNull CacheManager getCacheManager() {
+        return this.cacheManager;
     }
 
     public @NonNull StorageHolder getHolder() {

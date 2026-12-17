@@ -10,6 +10,7 @@ import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
@@ -62,7 +63,7 @@ public class KitsMenu extends InventoryBuilder {
         this.crazyManager.getCEPlayer(player).ifPresent(cePlayer -> {
             for (final GKitz kit : this.crazyManager.getGKitz()) {
                 final ItemStack displayItem = kit.getDisplayItem().clone();
-                final GkitCoolDown cooldown = !cePlayer.isExpired(player, kit) && cePlayer.hasGkitPermission(kit) ? cePlayer.getCooldown(kit) : new GkitCoolDown();
+                final GkitCoolDown cooldown = cePlayer.hasGkitPermission(kit) ? cePlayer.getCooldown(kit) : new GkitCoolDown();
 
                 final List<Component> components = new ArrayList<>();
 
@@ -159,10 +160,12 @@ public class KitsMenu extends InventoryBuilder {
                     return;
                 }
 
-                if (!cePlayer.isExpired(player, kit)) {
+                final AbstractCooldown cooldown = cePlayer.getCooldown(kit);
+
+                if (!cooldown.isExpired()) {
                     final Map<String, String> clone = new HashMap<>(placeholders);
 
-                    clone.putAll(cePlayer.getCooldown(kit).getDisplay());
+                    clone.putAll(cooldown.getDisplay());
 
                     clone.put("%cooldown%", this.fusion.replacePlaceholders(kit.getCooldownFormat(), clone));
 

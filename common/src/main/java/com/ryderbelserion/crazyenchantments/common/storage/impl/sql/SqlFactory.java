@@ -3,6 +3,7 @@ package com.ryderbelserion.crazyenchantments.common.storage.impl.sql;
 import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
 import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
 import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractKit;
+import com.ryderbelserion.crazyenchantments.common.storage.cache.CacheManager;
 import com.ryderbelserion.crazyenchantments.common.storage.impl.ConnectionFactory;
 import com.ryderbelserion.fusion.api.exceptions.FusionException;
 import com.zaxxer.hikari.HikariConfig;
@@ -21,8 +22,10 @@ import java.util.concurrent.TimeUnit;
 public abstract class SqlFactory extends ConnectionFactory {
 
     private final CrazyEnchantmentsPlugin plugin;
+    private final CacheManager cacheManager;
 
     public SqlFactory(@NonNull final CrazyEnchantmentsPlugin plugin) {
+        this.cacheManager = plugin.getCacheManager();
         this.plugin = plugin;
     }
 
@@ -40,13 +43,19 @@ public abstract class SqlFactory extends ConnectionFactory {
 
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = getConnection(); final PreparedStatement statement = connection.prepareStatement("insert into gkitz(player_uuid, kit_name, countdown) values(?, ?, ?)")) {
+                final long cooldown = kit.getCooldown();
+
                 statement.setQueryTimeout(10);
 
                 statement.setString(1, uuid.toString());
                 statement.setString(2, kit.getTinyName());
-                statement.setLong(3, kit.getCooldown());
+                statement.setLong(3, cooldown);
 
-                statement.executeUpdate();
+                int rows = statement.executeUpdate();
+
+                if (rows > 0) {
+                    this.cacheManager.addCooldown(uuid, kit, this.plugin.mapCooldown(cooldown));
+                }
             } catch (final Exception exception) {
                 exception.printStackTrace();
             }
@@ -54,9 +63,13 @@ public abstract class SqlFactory extends ConnectionFactory {
     }
 
     @Override
-    public <T extends AbstractCooldown> T getKitCooldown(UUID uuid, AbstractKit kit) {
-        return (T) this.plugin.mapCooldown(CompletableFuture.supplyAsync(() -> {
-            long cooldown = 0;
+    public <T extends AbstractCooldown> T getKitCooldown(final UUID uuid, final AbstractKit kit) {
+        if (this.cacheManager.hasCooldown(uuid, kit)) { // check if in cache first, shouldn't change very often.
+            return (T) this.cacheManager.getCooldown(uuid, kit);
+        }
+
+        final long cooldown = CompletableFuture.supplyAsync(() -> {
+            long value = 0;
 
             try (final Connection connection = getConnection(); final PreparedStatement statement = connection.prepareStatement("select countdown from gkitz where player_uuid=? and kit_name=?")) {
                 statement.setString(1, uuid.toString());
@@ -65,14 +78,22 @@ public abstract class SqlFactory extends ConnectionFactory {
                 final ResultSet resultSet = statement.executeQuery();
 
                 while (resultSet.next()) {
-                    cooldown = resultSet.getLong("countdown");
+                    value = resultSet.getLong("countdown");
                 }
             } catch (final Exception exception) {
                 exception.printStackTrace();
             }
 
-            return cooldown;
-        }).join());
+            return value;
+        }).join();
+
+        final AbstractCooldown index = this.plugin.mapCooldown(cooldown);
+
+        if (cooldown > 0) { // add cooldown just in case someone does something weird, it doesn't overwrite existing values.
+            this.cacheManager.addCooldown(uuid, kit, index);
+        }
+
+        return (T) index;
     }
 
     @Override
@@ -88,7 +109,11 @@ public abstract class SqlFactory extends ConnectionFactory {
 
     @Override
     public boolean hasKitCooldown(final UUID uuid, final AbstractKit kit) {
-        return CompletableFuture.supplyAsync(() -> {
+        if (this.cacheManager.hasCooldown(uuid, kit)) {
+            return true;
+        }
+
+        return CompletableFuture.supplyAsync(() -> { // do not add to cache here manually, might not want it cached here... could lead to weird conditions elsewhere
             boolean hasCooldown = false;
 
             try (final Connection connection = getConnection(); final PreparedStatement statement = connection.prepareStatement("select 1 from gkitz where player_uuid=? and kit_name=?")) {
@@ -113,7 +138,11 @@ public abstract class SqlFactory extends ConnectionFactory {
                 statement.setString(1, uuid.toString());
                 statement.setString(2, kit.getTinyName());
 
-                statement.executeUpdate();
+                final int rows = statement.executeUpdate();
+
+                if (rows > 0) {
+                    this.cacheManager.removeCooldown(uuid, kit);
+                }
             } catch (final Exception exception) {
                 exception.printStackTrace();
             }
