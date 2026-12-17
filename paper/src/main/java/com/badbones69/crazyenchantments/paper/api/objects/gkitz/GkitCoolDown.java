@@ -28,6 +28,10 @@ public class GkitCoolDown extends AbstractCooldown {
 
     @Override
     public boolean isExpired() {
+        if (this.epochTimestamp <= 0) { // yes, expired.
+            return true;
+        }
+
         return Instant.now().isAfter(Instant.ofEpochMilli(this.epochTimestamp));
     }
 

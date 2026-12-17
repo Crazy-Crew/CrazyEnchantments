@@ -111,7 +111,7 @@ public class KitCommand {
                     return;
                 }
 
-                if (cePlayer.hasCooldown(safePlayer, gkit)) {
+                if (!cePlayer.isExpired(safePlayer, gkit)) {
                     final Map<String, String> clone = new HashMap<>(placeholders);
 
                     clone.putAll(cePlayer.getCooldown(gkit).getDisplay());
@@ -121,6 +121,8 @@ public class KitCommand {
                     Messages.still_in_cooldown.sendMessage(sender, clone);
 
                     return;
+                } else {
+                    cePlayer.removeCooldown(gkit); // remove cooldown if present for whatever reason, i.e. if the interval task didn't run yet.
                 }
 
                 if (ignoreCooldown) {

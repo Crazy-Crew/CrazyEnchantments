@@ -10,6 +10,8 @@ public interface AbstractUserHolder {
 
     boolean hasKitCooldown(final UUID uuid, final AbstractKit kit);
 
+    boolean isKitCooldownExpired(final UUID uuid, final AbstractKit kit);
+
     <T extends AbstractCooldown> T getKitCooldown(final UUID uuid, final AbstractKit kit);
 
     void removeKitCooldown(final UUID uuid, final AbstractKit kit);

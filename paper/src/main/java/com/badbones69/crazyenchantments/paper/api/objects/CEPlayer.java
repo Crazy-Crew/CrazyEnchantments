@@ -9,6 +9,7 @@ import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
 import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractPlayer;
 import com.ryderbelserion.crazyenchantments.common.storage.StorageHolder;
 import com.ryderbelserion.fusion.api.FusionProvider;
+import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.Scheduler;
 import com.ryderbelserion.fusion.paper.builders.folia.FoliaScheduler;
@@ -170,12 +171,12 @@ public class CEPlayer extends AbstractPlayer {
      * @param kit The gkit you want to check.
      * @return True if they don't have a cool-down, and they have permission.
      */
-    public boolean hasCooldown(final Player player, final GKitz kit) {
+    public boolean isExpired(final Player player, final GKitz kit) {
         if (player.hasPermission("crazyenchantments.bypass.gkitz")) {
             return false; // if they have permission, they don't have a cooldown
         }
 
-        return this.holder.hasKitCooldown(player.getUniqueId(), kit);
+        return this.holder.getKitCooldown(this.uuid, kit).isExpired();
     }
     
     /**

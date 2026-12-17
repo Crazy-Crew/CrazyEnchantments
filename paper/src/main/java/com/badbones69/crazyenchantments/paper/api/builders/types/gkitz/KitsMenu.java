@@ -62,7 +62,7 @@ public class KitsMenu extends InventoryBuilder {
         this.crazyManager.getCEPlayer(player).ifPresent(cePlayer -> {
             for (final GKitz kit : this.crazyManager.getGKitz()) {
                 final ItemStack displayItem = kit.getDisplayItem().clone();
-                final GkitCoolDown cooldown = cePlayer.hasCooldown(player, kit) && cePlayer.hasGkitPermission(kit) ? cePlayer.getCooldown(kit) : new GkitCoolDown();
+                final GkitCoolDown cooldown = cePlayer.hasGkitPermission(kit) && !cePlayer.isExpired(player, kit) ? cePlayer.getCooldown(kit) : new GkitCoolDown();
 
                 final List<Component> components = new ArrayList<>();
 
@@ -159,7 +159,7 @@ public class KitsMenu extends InventoryBuilder {
                     return;
                 }
 
-                if (cePlayer.hasCooldown(player, kit)) {
+                if (!cePlayer.isExpired(player, kit)) {
                     final Map<String, String> clone = new HashMap<>(placeholders);
 
                     clone.putAll(cePlayer.getCooldown(kit).getDisplay());
@@ -169,6 +169,8 @@ public class KitsMenu extends InventoryBuilder {
                     Messages.still_in_cooldown.sendMessage(player, clone);
 
                     return;
+                } else {
+                    cePlayer.removeCooldown(kit); // remove cooldown if present for whatever reason, i.e. if the interval task didn't run yet.
                 }
 
                 cePlayer.giveGKit(kit);

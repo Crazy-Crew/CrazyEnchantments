@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+//todo() create a read only cache later.
 public abstract class SqlFactory extends ConnectionFactory {
 
     private final CrazyEnchantmentsPlugin plugin;
@@ -46,15 +47,11 @@ public abstract class SqlFactory extends ConnectionFactory {
                 statement.setLong(3, kit.getCooldown());
 
                 statement.executeUpdate();
-
             } catch (final Exception exception) {
                 exception.printStackTrace();
-            } finally {
-                //todo() add to cache maybe?
             }
         }).orTimeout(10, TimeUnit.SECONDS);
     }
-
 
     @Override
     public <T extends AbstractCooldown> T getKitCooldown(UUID uuid, AbstractKit kit) {
@@ -79,9 +76,18 @@ public abstract class SqlFactory extends ConnectionFactory {
     }
 
     @Override
-    public boolean hasKitCooldown(final UUID uuid, final AbstractKit kit) {
-        //todo() check cache later.
+    public boolean isKitCooldownExpired(final UUID uuid, final AbstractKit kit) {
+        if (!hasKitCooldown(uuid, kit)) {
+            return true;
+        }
 
+        final AbstractCooldown cooldown = getKitCooldown(uuid, kit);
+
+        return cooldown.isExpired();
+    }
+
+    @Override
+    public boolean hasKitCooldown(final UUID uuid, final AbstractKit kit) {
         return CompletableFuture.supplyAsync(() -> {
             boolean hasCooldown = false;
 
@@ -110,8 +116,6 @@ public abstract class SqlFactory extends ConnectionFactory {
                 statement.executeUpdate();
             } catch (final Exception exception) {
                 exception.printStackTrace();
-            } finally {
-                //todo() update cache maybe?
             }
         }).orTimeout(10, TimeUnit.SECONDS);
     }

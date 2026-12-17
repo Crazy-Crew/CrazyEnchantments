@@ -26,6 +26,11 @@ public class StorageHolder implements AbstractUserHolder, AbstractStorageHolder 
     }
 
     @Override
+    public boolean isKitCooldownExpired(final UUID uuid, final AbstractKit kit) {
+        return this.factory.isKitCooldownExpired(uuid, kit);
+    }
+
+    @Override
     public <T extends AbstractCooldown> T getKitCooldown(final UUID uuid, final AbstractKit kit) {
         return this.factory.getKitCooldown(uuid, kit);
     }
