@@ -820,8 +820,8 @@ public class CrazyManager {
 
             itemBuilder.setEnchantments(enchantments);
 
-            items.add(itemBuilder.addKey(DataKeys.random_number.getNamespacedKey(), String.valueOf(Methods.getRandomNumber(0, Integer.MAX_VALUE))).build());
             // This is done so items do not stack if there are multiple of the same.
+            items.add(itemBuilder.addKey(DataKeys.random_uuid.getNamespacedKey(), UUID.randomUUID().toString()).build());
         }
 
         return items;

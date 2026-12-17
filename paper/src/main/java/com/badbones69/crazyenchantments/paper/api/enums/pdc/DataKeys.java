@@ -22,7 +22,7 @@ public enum DataKeys {
     limit_reducer("Limit_Reducer", PersistentDataType.INTEGER),
     slot_crystal("Slot_Crystal", PersistentDataType.BOOLEAN),
     gkit_type("gkit", PersistentDataType.STRING),
-    random_number("random_number", PersistentDataType.STRING),
+    random_uuid("random_uuid", PersistentDataType.STRING),
 
     transmog_suffix("transmog_suffix", PersistentDataType.STRING),
 
