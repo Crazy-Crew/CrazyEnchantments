@@ -62,7 +62,7 @@ public class KitsMenu extends InventoryBuilder {
         this.crazyManager.getCEPlayer(player).ifPresent(cePlayer -> {
             for (final GKitz kit : this.crazyManager.getGKitz()) {
                 final ItemStack displayItem = kit.getDisplayItem().clone();
-                final GkitCoolDown cooldown = cePlayer.hasGkitPermission(kit) && !cePlayer.isExpired(player, kit) ? cePlayer.getCooldown(kit) : new GkitCoolDown();
+                final GkitCoolDown cooldown = !cePlayer.isExpired(player, kit) && cePlayer.hasGkitPermission(kit) ? cePlayer.getCooldown(kit) : new GkitCoolDown();
 
                 final List<Component> components = new ArrayList<>();
 
