@@ -112,11 +112,11 @@ public class Methods {
     public static int getRandomNumber(final String range) {
         final String[] split = range.split("-");
 
-        return getRandomNumber(StringUtils.tryParseInt(split[0]).orElse(1).intValue(), StringUtils.tryParseInt(split[1]).orElse(10).intValue()+1);
+        return getRandomNumber(StringUtils.tryParseInt(split[0]).orElse(1).intValue(), StringUtils.tryParseInt(split[1]).orElse(10).intValue());
     }
 
     public static int getRandomNumber(final int min, final int max) {
-        return ThreadLocalRandom.current().nextInt(Math.max(1, min), max);
+        return ThreadLocalRandom.current().nextInt(Math.max(1, min), max+1);
     }
 
     public static boolean hasPermission(CommandSender sender, String perm, boolean toggle) {
