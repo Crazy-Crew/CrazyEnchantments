@@ -136,9 +136,17 @@ public class KitsMenu extends InventoryBuilder {
 
                 final String kitName = container.get(DataKeys.gkit_type.getNamespacedKey(), PersistentDataType.STRING);
 
-                if (kitName == null) return;
+                if (kitName == null) {
+                    return;
+                }
 
                 final GKitz kit = this.crazyManager.getGKitFromName(kitName);
+
+                if (kit == null) {
+                    //todo() logging
+
+                    return;
+                }
 
                 if (event.getAction() == InventoryAction.PICKUP_HALF) {
                     final int amountOfItems = kit.getPreviewItems().size() + 1; // Add 1 to account for the back button.

@@ -1,17 +1,23 @@
 package com.badbones69.crazyenchantments.paper.api;
 
 import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
+import com.badbones69.crazyenchantments.paper.Methods;
 import com.badbones69.crazyenchantments.paper.api.adapters.PaperSenderAdapter;
 import com.badbones69.crazyenchantments.paper.api.builders.ItemBuilder;
 import com.badbones69.crazyenchantments.paper.api.economy.Currency;
 import com.badbones69.crazyenchantments.paper.api.enums.ShopOption;
+import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.objects.CEOption;
+import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
+import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
+import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.badbones69.crazyenchantments.paper.support.placeholders.PlaceholderAPISupport;
 import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.support.SupportUtils;
 import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
+import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.registry.mods.ModSupport;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
@@ -19,17 +25,21 @@ import com.ryderbelserion.fusion.paper.FusionPaper;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Server;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, FusionPaper> {
@@ -47,8 +57,10 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
     }
 
     private final Map<String, CEOption> shopOptions = new HashMap<>();
+    private final Map<String, GKitz> gkitz = new HashMap<>();
 
     private CrazyItems crazyItems;
+    private boolean gkitzToggle;
 
     @Override
     public void init() {
@@ -68,7 +80,10 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
         this.bookSettings = new EnchantmentBookSettings();
         this.bookSettings.load();
 
-        loadShopOptions(Files.CONFIG.getConfiguration()); // load shop options
+        final CommentedConfigurationNode config = Files.CONFIG.getConfiguration();
+
+        loadShopOptions(config); // load shop options
+        loadKits(config); // load kits
 
         this.crazyItems = new CrazyItems();
         this.crazyItems.init();
@@ -84,7 +99,10 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
     public void reload() {
         super.reload();
 
-        loadShopOptions(Files.CONFIG.getConfiguration()); // load shop options
+        final CommentedConfigurationNode config = Files.CONFIG.getConfiguration();
+
+        loadShopOptions(config); // load shop options
+        loadKits(config); // load kits
 
         loadExamples();
     }
@@ -97,6 +115,11 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
     @Override
     public GkitCoolDown mapCooldown(final long timestamp) {
         return new GkitCoolDown(timestamp);
+    }
+
+    @Override
+    public GKitz mapKit(final String name) {
+        return this.gkitz.getOrDefault(name, null);
     }
 
     public void loadExamples() {
@@ -134,6 +157,70 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
                 "Messages.yml",
                 "Tinker.yml"
         ).forEach(file -> this.fileManager.extractFile(file, examples.resolve(file)));
+    }
+
+    public void loadKits(final CommentedConfigurationNode config) {
+        final CommentedConfigurationNode gkit = Files.GKITZ.getConfiguration();
+
+        this.gkitzToggle = !config.hasChild("Settings", "GKitz", "Enabled") || ConfigUtils.getNode(config, "Settings.GKitz.Enabled").getBoolean(true);
+
+        this.gkitz.clear();
+
+        if (!this.gkitzToggle) {
+            return;
+        }
+
+        if (!gkit.hasChild("GKitz")) {
+            this.fusion.log(Level.warn, "The gkitz section cannot be found in gkitz.yml, It's possible the file is badly formatted!");
+
+            return;
+        }
+
+        final CommentedConfigurationNode gkitz = gkit.node("GKitz");
+
+        gkitz.childrenMap().forEach((id, child) -> {
+            final CommentedConfigurationNode display = child.node("Display");
+
+            final int displaySlot = display.node("Slot").getInt(-1);
+            final String displayItem = display.node("Item").getString(DyeUtils.getRandomPaneColor().getName());
+
+            final List<String> displayLore = StringUtils.getStringList(display.node("Lore"));
+            final String displayName = display.node("Name").getString("<red>Error fetching name for %s".formatted(id));
+
+            final String displayNamespace = display.node("Display", "Model", "Namespace").getString("");
+            final String displayKey = display.node("Display", "Model", "Key").getString("");
+
+            final boolean isGlowing = display.node("Glowing").getBoolean(false);
+
+            final ItemStack itemStack = new ItemBuilder().setMaterial(displayItem)
+                    .setName(displayName)
+                    .lore(displayLore)
+                    .setGlow(isGlowing)
+                    .setItemModel(displayNamespace, displayKey)
+                    .addKey(DataKeys.gkit_type.getNamespacedKey(), id.toString()).build();
+
+            final List<String> commands = StringUtils.getStringList(child.node("Commands"));
+            final List<String> items = StringUtils.getStringList(child.node("Items"));
+            final List<ItemStack> itemStacks = getInfoGKit(items);
+            final String cooldownFormat = child.node("Cooldown-Format").getString("%day%d, %hour%h, %minute%m, %second%s");
+            final String time = child.node("Cooldown").getString("");
+            final boolean isAutoEquip = child.node("Auto-Equip").getBoolean(false);
+
+            itemStacks.addAll(getInfoGKit(StringUtils.getStringList(child.node("Fake-Items"))));
+
+            this.gkitz.put(id.toString(), new GKitz(
+                    id.toString(),
+                    displaySlot,
+                    displayLore,
+                    cooldownFormat,
+                    time,
+                    itemStack,
+                    itemStacks,
+                    commands,
+                    items,
+                    isAutoEquip
+            ));
+        });
     }
 
     public void loadShopOptions(final CommentedConfigurationNode config) {
@@ -218,5 +305,96 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
 
     public @NonNull final CrazyItems getCrazyItems() {
         return this.crazyItems;
+    }
+
+    /**
+     * Check if the gkitz option is enabled.
+     * @return True if it is on and false if it is off.
+     */
+    public boolean isGkitzEnabled() {
+        return this.gkitzToggle;
+    }
+
+    /**
+     * Get a GKit from its name.
+     * @param kitName The kit you wish to get.
+     * @return The kit as a GKitz object.
+     */
+    public GKitz getGKitFromName(final String kitName) {
+        return this.gkitz.getOrDefault(kitName, null);
+    }
+
+    /**
+     * Get all loaded gkitz.
+     * @return All the loaded gkitz.
+     */
+    public List<GKitz> getGKitz() {
+        return this.gkitz.values().stream().toList();
+    }
+
+    private List<ItemStack> getInfoGKit(List<String> itemStrings) {
+        final List<ItemStack> items = new ArrayList<>();
+
+        for (String itemString : itemStrings) {
+            // This is used to convert old v1.7- gkit files to use newer way.
+            itemString = getNewItemString(itemString);
+
+            final ItemBuilder itemBuilder = ItemBuilder.convertString(itemString);
+
+            final List<String> customEnchantments = new ArrayList<>();
+
+            final Map<Enchantment, Integer> enchantments = new HashMap<>();
+
+            for (String option : itemString.split(", ")) {
+                try {
+                    Optional<Enchantment> enchantment = Methods.getEnchantment(option.split(":")[0]);
+
+                    CEnchantment cEnchantment = this.bookSettings.getEnchantmentFromName(option.split(":")[0]);
+
+                    String level = option.split(":")[1];
+
+                    if (enchantment.isPresent()) {
+                        if (level.contains("-")) {
+                            customEnchantments.add("<gray>" + option.split(":")[0] + " " + level);
+                        } else {
+                            enchantments.put(enchantment.get(), Integer.parseInt(level));
+                        }
+                    } else if (cEnchantment != null) {
+                        customEnchantments.add(cEnchantment.getCustomName() + " " + level);
+                    }
+                } catch (final Exception ignored) {}
+            }
+
+            itemBuilder.lore(customEnchantments.stream().toList());
+
+            itemBuilder.setEnchantments(enchantments);
+
+            // This is done so items do not stack if there are multiple of the same.
+            items.add(itemBuilder.addKey(DataKeys.random_uuid.getNamespacedKey(), UUID.randomUUID().toString()).build());
+        }
+
+        return items;
+    }
+
+    public String getNewItemString(String itemString) {
+        StringBuilder newItemString = new StringBuilder();
+
+        for (String option : itemString.split(", ")) {
+            if (option.toLowerCase().startsWith("enchantments:") || option.toLowerCase().startsWith("customenchantments:")) {
+                StringBuilder newOption = new StringBuilder();
+
+                for (String enchantment : option.toLowerCase().replace("customenchantments:", "").replace("enchantments:", "").split(",")) {
+                    newOption.append(enchantment).append(", ");
+                }
+
+                option = newOption.substring(0, newOption.length() - 2);
+            }
+
+            newItemString.append(option).append(", ");
+        }
+
+        if (!newItemString.isEmpty()) itemString = newItemString.substring(0, newItemString.length() - 2);
+
+        return itemString;
     }
 }

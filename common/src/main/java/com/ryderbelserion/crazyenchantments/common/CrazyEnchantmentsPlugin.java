@@ -3,6 +3,7 @@ package com.ryderbelserion.crazyenchantments.common;
 import com.ryderbelserion.crazyenchantments.common.api.EnchantmentProvider;
 import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
 import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractKit;
 import com.ryderbelserion.crazyenchantments.common.api.sender.ISenderAdapter;
 import com.ryderbelserion.crazyenchantments.common.storage.StorageHolder;
 import com.ryderbelserion.crazyenchantments.common.storage.StorageManager;
@@ -36,6 +37,8 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
     // temporary
     public abstract <T extends AbstractCooldown> T mapCooldown(final long timestamp);
+
+    public abstract <T extends AbstractKit> T mapKit(final String name);
 
     protected StorageHolder storageHolder;
     protected CacheManager cacheManager;

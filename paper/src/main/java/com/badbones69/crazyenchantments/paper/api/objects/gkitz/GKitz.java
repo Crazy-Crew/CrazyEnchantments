@@ -86,7 +86,7 @@ public class GKitz extends AbstractKit {
 
         for (String itemString : this.itemStrings) {
             //This is used to convert old v1.7- gkit files to use newer way.
-            itemString = this.crazyManager.getNewItemString(itemString);
+            itemString = this.platform.getNewItemString(itemString);
 
             GKitzItem item = new GKitzItem(ItemBuilder.convertString(itemString));
 

@@ -2,12 +2,14 @@ package com.badbones69.crazyenchantments.paper.api.objects;
 
 import com.badbones69.crazyenchantments.paper.CrazyEnchantments;
 import com.badbones69.crazyenchantments.paper.Methods;
+import com.badbones69.crazyenchantments.paper.api.CrazyPlatform;
 import com.badbones69.crazyenchantments.paper.api.enums.CEnchantments;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GKitz;
 import com.badbones69.crazyenchantments.paper.api.objects.gkitz.GkitCoolDown;
-import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
+import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractCooldown;
 import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractPlayer;
 import com.ryderbelserion.crazyenchantments.common.storage.StorageHolder;
+import com.ryderbelserion.crazyenchantments.common.storage.cache.CacheManager;
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import com.ryderbelserion.fusion.paper.builders.folia.Scheduler;
@@ -32,9 +34,11 @@ public class CEPlayer extends AbstractPlayer {
 
     private final FusionPaper fusion = FusionProvider.api();
 
-    private final CrazyEnchantmentsPlugin platform = this.plugin.getPlatform();
+    private final CrazyPlatform platform = this.plugin.getPlatform();
 
     private final StorageHolder holder = this.platform.getHolder();
+
+    private final CacheManager cacheManager = this.platform.getCacheManager();
 
     private final Server server = this.plugin.getServer();
 
@@ -62,7 +66,41 @@ public class CEPlayer extends AbstractPlayer {
     public CEPlayer(final UUID uuid) {
         this("N/A", uuid);
     }
-    
+
+    @Override
+    public void clean() {
+        this.cacheManager.purgeCooldown(this.uuid);
+    }
+
+    @Override
+    public void init() {
+        final Map<String, AbstractCooldown> cooldowns = this.holder.getKitCooldowns(this.uuid);
+
+        if (cooldowns.isEmpty()) {
+            return;
+        }
+
+        for (final Map.Entry<String, AbstractCooldown> entries : cooldowns.entrySet()) {
+            final String kit = entries.getKey();
+
+            final GKitz gkit = this.platform.mapKit(kit);
+
+            if (gkit == null) {
+                continue;
+            }
+
+            final AbstractCooldown cooldown = entries.getValue();
+
+            if (cooldown.isExpired()) {
+                this.holder.removeKitCooldown(this.uuid, gkit);
+
+                continue;
+            }
+
+            this.cacheManager.addCooldown(this.uuid, gkit, cooldown);
+        }
+    }
+
     /**
      * Get the player from the CEPlayer.
      * @return Player from the CEPlayer.

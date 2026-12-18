@@ -14,6 +14,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -48,7 +50,7 @@ public abstract class SqlFactory extends ConnectionFactory {
                 statement.setQueryTimeout(10);
 
                 statement.setString(1, uuid.toString());
-                statement.setString(2, kit.getTinyName());
+                statement.setString(2, kit.getName());
                 statement.setLong(3, cooldown);
 
                 int rows = statement.executeUpdate();
@@ -73,7 +75,7 @@ public abstract class SqlFactory extends ConnectionFactory {
 
             try (final Connection connection = getConnection(); final PreparedStatement statement = connection.prepareStatement("select countdown from gkitz where player_uuid=? and kit_name=?")) {
                 statement.setString(1, uuid.toString());
-                statement.setString(2, kit.getTinyName());
+                statement.setString(2, kit.getName());
 
                 final ResultSet resultSet = statement.executeQuery();
 
@@ -94,6 +96,35 @@ public abstract class SqlFactory extends ConnectionFactory {
         }
 
         return (T) index;
+    }
+
+    @Override
+    public Map<String, AbstractCooldown> getKitCooldowns(final UUID uuid) {
+        return CompletableFuture.supplyAsync(() -> {
+           final Map<String, AbstractCooldown> cooldowns = new HashMap<>();
+
+           try (final Connection connection = getConnection(); final PreparedStatement statement = connection.prepareStatement("select kit_name, countdown from gkitz where player_uuid=?")) {
+               statement.setString(1, uuid.toString());
+
+               try (final ResultSet resultSet = statement.executeQuery()) {
+                   while (resultSet.next()) {
+                       final String kitName = resultSet.getString("kit_name");
+
+                       final AbstractKit kit = this.plugin.mapKit(kitName);
+
+                       if (kit != null && this.cacheManager.hasCooldown(uuid, kit)) {
+                           continue; // do not add to cache if it exists already as it would be a duplicate.
+                       }
+
+                       cooldowns.put(kitName, this.plugin.mapCooldown(resultSet.getLong("countdown")));
+                   }
+               }
+           } catch (final Exception exception) {
+               exception.printStackTrace();
+           }
+
+           return cooldowns;
+        }).join();
     }
 
     @Override
@@ -118,7 +149,7 @@ public abstract class SqlFactory extends ConnectionFactory {
 
             try (final Connection connection = getConnection(); final PreparedStatement statement = connection.prepareStatement("select 1 from gkitz where player_uuid=? and kit_name=?")) {
                 statement.setString(1, uuid.toString());
-                statement.setString(2, kit.getTinyName());
+                statement.setString(2, kit.getName());
 
                 hasCooldown = statement.executeQuery().next();
             } catch (final Exception ignored) {
@@ -136,7 +167,7 @@ public abstract class SqlFactory extends ConnectionFactory {
                 statement.setQueryTimeout(10);
 
                 statement.setString(1, uuid.toString());
-                statement.setString(2, kit.getTinyName());
+                statement.setString(2, kit.getName());
 
                 final int rows = statement.executeUpdate();
 

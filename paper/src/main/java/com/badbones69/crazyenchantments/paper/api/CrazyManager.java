@@ -11,7 +11,6 @@ import com.badbones69.crazyenchantments.paper.api.enums.CEnchantments;
 import com.badbones69.crazyenchantments.paper.api.enums.Dust;
 import com.badbones69.crazyenchantments.paper.api.enums.Scrolls;
 import com.badbones69.crazyenchantments.paper.api.utils.BowUtils;
-import com.badbones69.crazyenchantments.paper.api.utils.DyeUtils;
 import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.api.enums.pdc.DataKeys;
 import com.badbones69.crazyenchantments.paper.api.managers.AllyManager;
@@ -37,7 +36,6 @@ import com.ryderbelserion.fusion.paper.FusionPaper;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import org.bukkit.Material;
 import org.bukkit.Server;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.permissions.PermissionAttachmentInfo;
@@ -58,7 +56,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
 
 public class CrazyManager {
 
@@ -74,13 +71,11 @@ public class CrazyManager {
 
     // Arrays.
     private final Map<Dust, ItemBuilder> dusts = new HashMap<>();
-    private final Map<String, GKitz> gkitz = new HashMap<>();
     private final Map<UUID, CEPlayer> players = new HashMap<>();
     private final List<Material> blockList = new ArrayList<>();
     private final Map<Material, Double> headMap = new HashMap<>();
 
     private int rageMaxLevel;
-    private boolean gkitzToggle;
     private boolean useUnsafeEnchantments;
     private boolean breakRageOnDamage;
     private boolean useRageBossBar;
@@ -131,7 +126,6 @@ public class CrazyManager {
         this.bowUtils = new BowUtils();
 
         final CommentedConfigurationNode config = Files.CONFIG.getConfiguration();
-        final CommentedConfigurationNode gkit = Files.GKITZ.getConfiguration();
         final CommentedConfigurationNode enchants = Files.ENCHANTMENTS.getConfiguration();
 
         final CommentedConfigurationNode blocks = Files.BLOCKLIST.getConfiguration();
@@ -141,7 +135,6 @@ public class CrazyManager {
 
         this.blockList.clear();
         this.headMap.clear();
-        this.gkitz.clear();
 
         // Check if we should patch player health.
         final boolean isPatchingHealth = config.node("Settings", "Reset-Players-Max-Health").getBoolean(true);
@@ -180,7 +173,6 @@ public class CrazyManager {
         this.defaultBaseLimit = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Limit.Default-Base-Limit").getInt(0);
         this.useEnchantmentLimiter = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Limit.Enable-SlotCrystal").getBoolean(true);
         this.checkVanillaLimit = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.IncludeVanillaEnchantments").getBoolean(false);
-        this.gkitzToggle = !config.hasChild("Settings", "GKitz", "Enabled") || ConfigUtils.getNode(config, "Settings.GKitz.Enabled").getBoolean(true);
         this.rageMaxLevel = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.MaxRageLevel").getInt(4);
         this.breakRageOnDamage = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Break-Rage-On-Damage").getBoolean(true);
         this.useRageBossBar = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Rage-Boss-Bar").getBoolean(false);
@@ -254,58 +246,6 @@ public class CrazyManager {
             enchantment.registerEnchantment();
         }
 
-        if (this.gkitzToggle) {
-            if (!gkit.hasChild("GKitz")) {
-                this.fusion.log(Level.warn, "The gkitz section cannot be found in gkitz.yml, It's possible the file is badly formatted!");
-            } else {
-                final CommentedConfigurationNode gkitz = gkit.node("GKitz");
-
-                gkitz.childrenMap().forEach((id, child) -> {
-                    final CommentedConfigurationNode display = child.node("Display");
-
-                    final int displaySlot = display.node("Slot").getInt(-1);
-                    final String displayItem = display.node("Item").getString(DyeUtils.getRandomPaneColor().getName());
-
-                    final List<String> displayLore = StringUtils.getStringList(display.node("Lore"));
-                    final String displayName = display.node("Name").getString("<red>Error fetching name for %s".formatted(id));
-
-                    final String displayNamespace = display.node("Display", "Model", "Namespace").getString("");
-                    final String displayKey = display.node("Display", "Model", "Key").getString("");
-
-                    final boolean isGlowing = display.node("Glowing").getBoolean(false);
-
-                    final ItemStack itemStack = new ItemBuilder().setMaterial(displayItem)
-                            .setName(displayName)
-                            .lore(displayLore)
-                            .setGlow(isGlowing)
-                            .setItemModel(displayNamespace, displayKey)
-                            .addKey(DataKeys.gkit_type.getNamespacedKey(), id.toString()).build();
-
-                    final List<String> commands = StringUtils.getStringList(child.node("Commands"));
-                    final List<String> items = StringUtils.getStringList(child.node("Items"));
-                    final List<ItemStack> itemStacks = getInfoGKit(items);
-                    final String cooldownFormat = child.node("Cooldown-Format").getString("%day%d, %hour%h, %minute%m, %second%s");
-                    final String time = child.node("Cooldown").getString("");
-                    final boolean isAutoEquip = child.node("Auto-Equip").getBoolean(false);
-
-                    itemStacks.addAll(getInfoGKit(StringUtils.getStringList(child.node("Fake-Items"))));
-
-                    this.gkitz.put(id.toString(), new GKitz(
-                            id.toString(),
-                            displaySlot,
-                            displayLore,
-                            cooldownFormat,
-                            time,
-                            itemStack,
-                            itemStacks,
-                            commands,
-                            items,
-                            isAutoEquip
-                    ));
-                });
-            }
-        }
-
         // Load all scroll types.
         Scrolls.loadScrolls();
         // Load all dust types.
@@ -374,7 +314,7 @@ public class CrazyManager {
      * @return True if it is on and false if it is off.
      */
     public boolean isGkitzEnabled() {
-        return this.gkitzToggle;
+        return this.platform.isGkitzEnabled();
     }
 
     /**
@@ -382,8 +322,8 @@ public class CrazyManager {
      * @param kitName The kit you wish to get.
      * @return The kit as a GKitz object.
      */
-    public GKitz getGKitFromName(String kitName) {
-        return this.gkitz.getOrDefault(kitName, null);
+    public GKitz getGKitFromName(final String kitName) {
+        return this.platform.getGKitFromName(kitName);
     }
 
     /**
@@ -391,7 +331,7 @@ public class CrazyManager {
      * @return All the loaded gkitz.
      */
     public List<GKitz> getGKitz() {
-        return this.gkitz.values().stream().toList();
+        return this.platform.getGKitz();
     }
 
     /**
@@ -406,11 +346,21 @@ public class CrazyManager {
     public void loadCEPlayer(final Player player) {
         final UUID uuid = player.getUniqueId();
 
-        this.players.put(uuid, new CEPlayer(uuid));
+        final CEPlayer target = new CEPlayer(uuid);
+
+        target.init();
+
+        this.players.put(uuid, target);
     }
 
     public void unloadCEPlayer(final Player player) {
-        this.players.remove(player.getUniqueId());
+        final CEPlayer target = this.players.remove(player.getUniqueId());
+
+        if (target == null) {
+            return;
+        }
+
+        target.clean();
     }
 
     public Optional<CEPlayer> getCEPlayer(final UUID uuid) {
@@ -785,67 +735,6 @@ public class CrazyManager {
 
     private void removeCEPlayer(UUID uuid) {
         this.players.remove(uuid);
-    }
-
-    private List<ItemStack> getInfoGKit(List<String> itemStrings) {
-        List<ItemStack> items = new ArrayList<>();
-
-        for (String itemString : itemStrings) {
-            // This is used to convert old v1.7- gkit files to use newer way.
-            itemString = getNewItemString(itemString);
-
-            ItemBuilder itemBuilder = ItemBuilder.convertString(itemString);
-            List<String> customEnchantments = new ArrayList<>();
-            HashMap<Enchantment, Integer> enchantments = new HashMap<>();
-
-            for (String option : itemString.split(", ")) {
-                try {
-                    Optional<Enchantment> enchantment = Methods.getEnchantment(option.split(":")[0]);
-                    CEnchantment cEnchantment = this.bookSettings.getEnchantmentFromName(option.split(":")[0]);
-                    String level = option.split(":")[1];
-
-                    if (enchantment.isPresent()) {
-                        if (level.contains("-")) {
-                            customEnchantments.add("<gray>" + option.split(":")[0] + " " + level);
-                        } else {
-                            enchantments.put(enchantment.get(), Integer.parseInt(level));
-                        }
-                    } else if (cEnchantment != null) {
-                        customEnchantments.add(cEnchantment.getCustomName() + " " + level);
-                    }
-                } catch (final Exception ignored) {}
-            }
-
-            itemBuilder.lore(customEnchantments.stream().toList());
-
-            itemBuilder.setEnchantments(enchantments);
-
-            // This is done so items do not stack if there are multiple of the same.
-            items.add(itemBuilder.addKey(DataKeys.random_uuid.getNamespacedKey(), UUID.randomUUID().toString()).build());
-        }
-
-        return items;
-    }
-
-    public String getNewItemString(String itemString) {
-        StringBuilder newItemString = new StringBuilder();
-
-        for (String option : itemString.split(", ")) {
-            if (option.toLowerCase().startsWith("enchantments:") || option.toLowerCase().startsWith("customenchantments:")) {
-                StringBuilder newOption = new StringBuilder();
-
-                for (String enchantment : option.toLowerCase().replace("customenchantments:", "").replace("enchantments:", "").split(",")) {
-                    newOption.append(enchantment).append(", ");
-                }
-
-                option = newOption.substring(0, newOption.length() - 2);
-            }
-
-            newItemString.append(option).append(", ");
-        }
-
-        if (!newItemString.isEmpty()) itemString = newItemString.substring(0, newItemString.length() - 2);
-        return itemString;
     }
 
     public int pickLevel(int min, int max) {

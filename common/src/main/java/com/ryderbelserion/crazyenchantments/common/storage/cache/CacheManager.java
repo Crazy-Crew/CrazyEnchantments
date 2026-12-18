@@ -18,12 +18,12 @@ public class CacheManager {
     }
 
     public void addCooldown(final UUID uuid, final AbstractKit kit, final AbstractCooldown cooldown) {
-        this.cooldowns.computeIfAbsent(uuid, _ -> new ConcurrentHashMap<>()).putIfAbsent(kit.getTinyName(), cooldown);
+        this.cooldowns.computeIfAbsent(uuid, _ -> new ConcurrentHashMap<>()).putIfAbsent(kit.getName(), cooldown);
     }
 
     public void removeCooldown(final UUID uuid, final AbstractKit kit) {
         final Map<String, AbstractCooldown> values = this.cooldowns.computeIfPresent(uuid, (_, cooldown) -> {
-            cooldown.remove(kit.getTinyName());
+            cooldown.remove(kit.getName());
 
             return cooldown.isEmpty() ? new ConcurrentHashMap<>() : cooldown;
         });
@@ -46,7 +46,7 @@ public class CacheManager {
 
         final Map<String, AbstractCooldown> cooldowns = this.cooldowns.get(uuid);
 
-        final String tinyName = kit.getTinyName();
+        final String tinyName = kit.getName();
 
         if (!cooldowns.containsKey(tinyName)) {
             return false;
@@ -56,7 +56,7 @@ public class CacheManager {
     }
 
     public AbstractCooldown getCooldown(final UUID uuid, final AbstractKit kit) {
-        return this.cooldowns.computeIfAbsent(uuid, _ -> new ConcurrentHashMap<>()).getOrDefault(kit.getTinyName(), this.plugin.mapCooldown(0L));
+        return this.cooldowns.computeIfAbsent(uuid, _ -> new ConcurrentHashMap<>()).getOrDefault(kit.getName(), this.plugin.mapCooldown(0L));
     }
 
     public boolean hasCooldown(final UUID uuid, final AbstractKit kit) {
@@ -66,7 +66,7 @@ public class CacheManager {
 
         final Map<String, AbstractCooldown> cooldowns = this.cooldowns.get(uuid);
 
-        return cooldowns.containsKey(kit.getTinyName());
+        return cooldowns.containsKey(kit.getName());
     }
 
     public boolean hasCooldown(final UUID uuid) {

@@ -5,6 +5,7 @@ import com.ryderbelserion.crazyenchantments.common.api.objects.AbstractKit;
 import com.ryderbelserion.crazyenchantments.common.api.storage.AbstractStorageHolder;
 import com.ryderbelserion.crazyenchantments.common.api.storage.AbstractUserHolder;
 import com.ryderbelserion.crazyenchantments.common.storage.impl.ConnectionFactory;
+import java.util.Map;
 import java.util.UUID;
 
 public class StorageHolder implements AbstractUserHolder, AbstractStorageHolder {
@@ -38,6 +39,11 @@ public class StorageHolder implements AbstractUserHolder, AbstractStorageHolder 
     @Override
     public void removeKitCooldown(final UUID uuid, final AbstractKit kit) {
         this.factory.removeKitCooldown(uuid, kit);
+    }
+
+    @Override
+    public Map<String, AbstractCooldown> getKitCooldowns(final UUID uuid) {
+        return this.factory.getKitCooldowns(uuid);
     }
 
     @Override

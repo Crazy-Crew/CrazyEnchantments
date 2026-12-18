@@ -9,4 +9,8 @@ public abstract class AbstractPlayer {
     public AbstractPlayer(final UUID uuid) {
         this.uuid = uuid;
     }
+
+    public abstract void clean();
+
+    public abstract void init();
 }
