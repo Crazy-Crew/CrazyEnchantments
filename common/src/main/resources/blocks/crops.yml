@@ -1,0 +1,28 @@
+# The output of crops when seeds are grown.
+grown:
+  - "cocoa_beans"
+  - "carrots"
+  - "potatooes"
+  - "nether_wart"
+  - "beetroot"
+  - "wheat"
+  - "torchflower"
+  - "pitcher_pod"
+# The seeds hoe based enchantments will work with.
+seeds:
+  - "pitcher_plant"
+  - "cocoa_beans"
+  - "beetroot_seeds"
+  - "melon_seeds"
+  - "pumpkin_seeds"
+  - "torchflower_seeds"
+  - "wheat_seeds"
+  - "potatoes"
+  - "carrots"
+  # Nether "seeds"
+  - "stripped_crimson_stem"
+  - "stripped_warped_stem"
+  - "mushroom_stem"
+  - "crimson_stem"
+  - "nether_wart"
+  - "warped_stem"
