@@ -21,6 +21,7 @@ import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.registry.mods.ModSupport;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
+import com.ryderbelserion.fusion.files.enums.FileType;
 import com.ryderbelserion.fusion.paper.FusionPaper;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
@@ -67,7 +68,7 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
         super.init();
 
         for (final Files key : Files.values()) {
-            key.addFile();
+            key.load();
         }
 
         this.senderAdapter = new PaperSenderAdapter();
@@ -148,7 +149,6 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
         }
 
         List.of(
-                "BlockList.yml",
                 "config.yml",
                 "Enchantment-Types.yml",
                 "Enchantments.yml",
@@ -157,6 +157,8 @@ public class CrazyPlatform extends CrazyEnchantmentsPlugin<Component, Audience, 
                 "Messages.yml",
                 "Tinker.yml"
         ).forEach(file -> this.fileManager.extractFile(file, examples.resolve(file)));
+
+        this.fileManager.extractFolder("blocks", FileType.YAML, examples.resolve("blocks"));
     }
 
     public void loadKits(final CommentedConfigurationNode config) {
