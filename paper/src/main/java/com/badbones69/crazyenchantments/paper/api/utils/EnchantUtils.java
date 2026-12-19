@@ -7,15 +7,21 @@ import com.badbones69.crazyenchantments.paper.api.events.EnchantmentUseEvent;
 import com.badbones69.crazyenchantments.paper.api.objects.CEPlayer;
 import com.badbones69.crazyenchantments.paper.api.objects.CEnchantment;
 import com.badbones69.crazyenchantments.paper.api.objects.Category;
+import org.bukkit.Server;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.PluginManager;
 import java.util.Map;
 import java.util.Optional;
 
 public class EnchantUtils {
 
     private final static CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
+
+    private final static Server server = plugin.getServer();
+
+    private final static PluginManager pluginManager = server.getPluginManager();
 
     private final static CrazyManager crazyManager = plugin.getCrazyManager();
 
@@ -62,21 +68,33 @@ public class EnchantUtils {
      * @param player the player
      * @param enchant the enchant to use
      * @param enchants the map of enchants
-     * @param multiplier the multipler of the enchant.
+     * @param multiplier the multiplier of enchant.
      * @return True if the enchant is active and can be used if the event is passed.
      */
-    private static boolean isActive(Player player, CEnchantments enchant, Map<CEnchantment, Integer> enchants, double multiplier) {
-        //if (CrazyEnchantments.getPlugin().getStarter().getCrazyManager().getCEPlayer(player.getUniqueId()).onEnchantCooldown(enchant)) return false;
-        return enchants.containsKey(enchant.getEnchantment()) && (player.isOp() ||
-                ((!enchant.hasChanceSystem() || enchant.chanceSuccessful(enchants.get(enchant.getEnchantment()), multiplier)) &&
-                        !(player.hasPermission("crazyenchantments.%s.deny".formatted(enchant.getName())))));
-        // TODO Potentially add in entity support.
+    private static boolean isActive(final Player player, final CEnchantments enchant, final Map<CEnchantment, Integer> enchants, final double multiplier) {
+        if (enchants.containsKey(enchant.getEnchantment())) {
+            return false;
+        }
+
+        if (player.isOp()) {
+            return true;
+        }
+
+        if (!player.hasPermission("crazyenchantments.%s.deny".formatted(enchant.getName()))) {
+            return false;
+        }
+
+        if (!enchant.hasChanceSystem()) {
+            return true;
+        }
+
+        return enchant.chanceSuccessful(enchants.get(enchant.getEnchantment()), multiplier);
     }
 
     public static boolean normalEnchantEvent(CEnchantments enchant, Entity damager, ItemStack item) {
         EnchantmentUseEvent useEvent = new EnchantmentUseEvent((Player) damager, enchant.getEnchantment(), item);
 
-        plugin.getServer().getPluginManager().callEvent(useEvent);
+        pluginManager.callEvent(useEvent);
 
         return !useEvent.isCancelled();
     }
