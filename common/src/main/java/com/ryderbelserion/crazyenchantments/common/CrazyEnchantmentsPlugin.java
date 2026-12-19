@@ -15,7 +15,10 @@ import com.ryderbelserion.fusion.core.registry.locale.MessageRegistry;
 import com.ryderbelserion.fusion.files.FileManager;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.UUID;
 
@@ -70,6 +73,14 @@ public abstract class CrazyEnchantmentsPlugin<C, S, F extends FusionCore<S>> {
 
     public void init() {
         this.fusion.init().post();
+
+        if (Files.exists(this.path.resolve("BlockList.yml"))) {
+            try {
+                Files.move(this.path.resolve("BlockList.yml"), this.path.resolve("blocks").resolve("blast.yml"), StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException exception) {
+                this.fusion.log(true, Level.error, "Failed to move BlockList.yml to blocks/blast.yml!", exception);
+            }
+        }
 
         this.fileManager = this.fusion.getFileRegistry();
 
