@@ -33,6 +33,7 @@ import com.ryderbelserion.crazyenchantments.common.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.paper.FusionPaper;
+import com.ryderbelserion.fusion.paper.utils.ItemUtils;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import org.bukkit.Material;
 import org.bukkit.Server;
@@ -72,7 +73,7 @@ public class CrazyManager {
     // Arrays.
     private final Map<Dust, ItemBuilder> dusts = new HashMap<>();
     private final Map<UUID, CEPlayer> players = new HashMap<>();
-    private final List<Material> blockList = new ArrayList<>();
+    private final List<String> blockList = new ArrayList<>();
     private final Map<Material, Double> headMap = new HashMap<>();
 
     private int rageMaxLevel;
@@ -128,7 +129,7 @@ public class CrazyManager {
         final CommentedConfigurationNode config = Files.CONFIG.getConfiguration();
         final CommentedConfigurationNode enchants = Files.ENCHANTMENTS.getConfiguration();
 
-        final CommentedConfigurationNode blocks = Files.BLOCKLIST.getConfiguration();
+        final CommentedConfigurationNode blocks = Files.blast.getConfiguration();
         final CommentedConfigurationNode heads = Files.HEADMAP.getConfiguration();
 
         this.currencyAPI.loadCurrency();
@@ -148,10 +149,13 @@ public class CrazyManager {
         // Invalidate cached enchants.
         CEnchantments.invalidateCachedEnchants();
 
-        StringUtils.getStringList(blocks.node("Block-List")).forEach(id -> {
-            try {
-                this.blockList.add(new ItemBuilder().setMaterial(id).getMaterial());
-            } catch (final Exception ignored) {}
+        final List<String> values = StringUtils.getStringList(blocks.hasChild("Block-List") ? blocks.node("Block-List")
+                : blocks.node("blocks"));
+
+        values.forEach(id -> {
+            final String material = id.equals(id.toLowerCase()) ? id : ItemUtils.toMojangMapped(id, false);
+
+            this.blockList.add(material);
         });
 
         if (heads.hasChild("HeadOdds")) {
@@ -170,7 +174,7 @@ public class CrazyManager {
         this.maxEnchantmentCheck = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.MaxAmountOfEnchantmentsToggle").getBoolean(true);
         this.useConfigLimits = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Limit.Check-Perms").getBoolean(false);
         this.defaultLimit = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Limit.Default-Limit").getInt(0);
-        this.defaultBaseLimit = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Limit.Default-Base-Limit").getInt(0);
+        this.defaultBaseLimit = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Limit.Default-Base-Limit").getInt(3);
         this.useEnchantmentLimiter = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.Limit.Enable-SlotCrystal").getBoolean(true);
         this.checkVanillaLimit = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.IncludeVanillaEnchantments").getBoolean(false);
         this.rageMaxLevel = ConfigUtils.getNode(config, "Settings.EnchantmentOptions.MaxRageLevel").getInt(4);
@@ -671,7 +675,7 @@ public class CrazyManager {
     /**
      * @return The block list for blast.
      */
-    public List<Material> getBlastBlockList() {
+    public List<String> getBlastBlockList() {
         return this.blockList;
     }
 
