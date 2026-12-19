@@ -1,76 +1,134 @@
 package com.ryderbelserion.crazyenchantments.common.api.enums;
 
-import com.ryderbelserion.crazyenchantments.common.CrazyEnchantmentsPlugin;
-import com.ryderbelserion.crazyenchantments.common.api.EnchantmentProvider;
+import com.ryderbelserion.fusion.api.FusionProvider;
+import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.exceptions.FusionException;
+import com.ryderbelserion.fusion.core.FusionCore;
 import com.ryderbelserion.fusion.files.FileManager;
+import com.ryderbelserion.fusion.files.enums.FileAction;
 import com.ryderbelserion.fusion.files.enums.FileType;
+import com.ryderbelserion.fusion.files.types.LogCustomFile;
 import com.ryderbelserion.fusion.files.types.YamlCustomFile;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.spongepowered.configurate.CommentedConfigurationNode;
+import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 
+@NullMarked
 public enum Files {
 
-    CONFIG(FileType.YAML, "config.yml"),
-    BLOCKLIST(FileType.YAML, "BlockList.yml"),
-    HEADMAP(FileType.YAML, "HeadMap.yml"),
-    ENCHANTMENTS(FileType.YAML, "Enchantments.yml"),
-    GKITZ(FileType.YAML, "GKitz.yml"),
-    MESSAGES(FileType.YAML, "Messages.yml"),
-    ENCHANTMENT_TYPES(FileType.YAML, "Enchantment-Types.yml"),
-    TINKER(FileType.YAML, "Tinker.yml"),
+    CONFIG("config.yml", FileType.YAML, List.of(FileAction.EXTRACT_FILE)),
+    HEADMAP("HeadMap.yml", FileType.YAML, List.of(FileAction.EXTRACT_FILE)),
+    ENCHANTMENTS("Enchantments.yml", FileType.YAML, List.of(FileAction.EXTRACT_FILE)),
+    GKITZ("GKitz.yml", FileType.YAML, List.of(FileAction.EXTRACT_FILE)),
+    MESSAGES("Messages.yml", FileType.YAML, List.of(FileAction.EXTRACT_FILE)),
+    ENCHANTMENT_TYPES("Enchantment-Types.yml", FileType.YAML, List.of(FileAction.EXTRACT_FILE)),
+    TINKER("Tinker.yml", FileType.YAML, List.of(FileAction.EXTRACT_FILE)),
 
-    SUPPORT(FileType.YAML, "support.yml");
+    crops("crops.yml", "blocks", FileType.YAML, List.of(FileAction.EXTRACT_FROM_FOLDER)),
+    blast("blast.yml", "blocks", FileType.YAML, List.of(FileAction.EXTRACT_FROM_FOLDER)),
 
-    private final CrazyEnchantmentsPlugin plugin = EnchantmentProvider.api();
-    private final FileManager fileManager = this.plugin.getFileManager();
-    private final Path path = this.plugin.getDataPath();
+    SUPPORT("support.yml", FileType.YAML, List.of(FileAction.EXTRACT_FILE));
 
+    private final FusionCore fusion = FusionProvider.api();
+
+    private final Path dataPath = this.fusion.getDataPath();
+
+    private final FileManager fileManager = this.fusion.getFileRegistry();
+
+    private final List<FileAction> actions;
     private final FileType fileType;
-    private final Path location; // the file location
-    private final Path folder; // the folder which defaults to the data path
+    private final Path path;
 
-    Files(@NonNull final FileType fileType, @NonNull final String fileName, @NonNull final String folder) {
-        this.folder = this.path.resolve(folder);
-        this.location = this.folder.resolve(fileName);
+    Files(final String fileName, final String folder, final FileType fileType, final List<FileAction> actions) {
+        this.path = this.dataPath.resolve(folder).resolve(fileName);
         this.fileType = fileType;
+        this.actions = actions;
     }
 
-    Files(@NonNull final FileType fileType, @NonNull final String fileName) {
-        this.folder = this.path;
-        this.location = this.folder.resolve(fileName);
+    Files(final String fileName, final FileType fileType, final List<FileAction> actions) {
+        this.path = this.dataPath.resolve(fileName);
         this.fileType = fileType;
+        this.actions = actions;
     }
 
-    public @NonNull final YamlCustomFile getYamlCustomFile() {
-        final Optional<YamlCustomFile> customFile = this.fileManager.getYamlFile(this.location);
+    public final CommentedConfigurationNode getConfiguration() {
+        return getYamlCustomFile().getConfig();
+    }
+
+    public final YamlCustomFile getYamlCustomFile() {
+        final Optional<YamlCustomFile> customFile = this.fileManager.getYamlFile(this.path);
 
         if (customFile.isEmpty()) {
-            throw new FusionException("Could not find custom file for " + this.location);
+            throw new FusionException("Could not find custom file for " + this.path);
         }
 
         return customFile.get();
     }
 
-    public @NonNull final CommentedConfigurationNode getConfiguration() {
-        return getYamlCustomFile().getConfig();
+    public final LogCustomFile getLogCustomFile() {
+        final Optional<LogCustomFile> customFile = this.fileManager.getLogFile(this.path);
+
+        if (customFile.isEmpty()) {
+            throw new FusionException("Could not find custom file for " + this.path);
+        }
+
+        return customFile.get();
     }
 
-    public @NonNull final FileType getFileType() {
+    public final boolean hasCustomFile() {
+        return this.fileManager.hasFile(this.path);
+    }
+
+    public final void load() {
+        if (this.actions.contains(FileAction.DELETE_FILE)) {
+            try {
+                java.nio.file.Files.deleteIfExists(this.path);
+            } catch (final IOException exception) {
+                this.fusion.log(Level.error, "Failed to delete: %s", exception, this.path);
+            }
+        }
+
+        this.fileManager.addFile(this.path, this.fileType, action -> {
+            for (final FileAction index : this.actions) {
+                action.addAction(index);
+            }
+        });
+    }
+
+    public final void reload() {
+        if (this.actions.contains(FileAction.DELETE_FILE)) {
+            try {
+                java.nio.file.Files.deleteIfExists(this.path);
+            } catch (final IOException exception) {
+                this.fusion.log(Level.error, "Failed to delete: %s", exception, this.path);
+            }
+        }
+
+        this.fileManager.addFile(this.path, this.fileType, action -> {
+            for (final FileAction index : this.actions) {
+                action.addAction(index);
+            }
+
+            action.addAction(FileAction.RELOAD_FILE);
+        });
+    }
+
+    public final void save() {
+        this.fileManager.saveFile(this.path);
+    }
+
+    public final FileType getFileType() {
         return this.fileType;
     }
 
-    public @NonNull final Path getPath() {
-        return this.location;
+    public final Path getPath() {
+        return this.path;
     }
 
-    public void save() {
-        this.fileManager.saveFile(this.location);
-    }
-
-    public void addFile() {
-        this.fileManager.addFile(this.location, this.fileType);
+    public final boolean exists() {
+        return java.nio.file.Files.exists(this.path);
     }
 }
