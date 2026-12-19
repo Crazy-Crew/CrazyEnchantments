@@ -30,6 +30,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class PickaxeEnchantments implements Listener {
 
@@ -41,21 +42,25 @@ public class PickaxeEnchantments implements Listener {
 
     private final CrazyManager crazyManager = this.plugin.getCrazyManager();
 
-    private final Map<Player, Map<Block, BlockFace>> blocks = new HashMap<>();
+    private final Map<UUID, Map<Block, BlockFace>> blocks = new HashMap<>();
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockClick(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
         if (event.getAction() != Action.LEFT_CLICK_BLOCK) return;
 
-        Block block = event.getClickedBlock();
+        final Block block = event.getClickedBlock();
 
-        if (block == null || block.isEmpty() || !this.crazyManager.getBlastBlockList().contains(block.getType())) return;
+        if (block == null || block.isEmpty()) return;
 
-        Map<Block, BlockFace> blockFace = new HashMap<>();
+        if (!this.crazyManager.getBlastBlockList().contains(block.getType().getKey().getKey())) return;
+
+        final Map<Block, BlockFace> blockFace = new HashMap<>();
+
         blockFace.put(block, event.getBlockFace());
-        this.blocks.put(player, blockFace);
+
+        this.blocks.put(player.getUniqueId(), blockFace);
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -63,22 +68,26 @@ public class PickaxeEnchantments implements Listener {
         if (!event.isDropItems() || EventUtils.isIgnoredEvent(event)) return;
 
         Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
         Block initialBlock = event.getBlock();
         ItemStack currentItem = Methods.getItemInHand(player);
         Map<CEnchantment, Integer> enchantments = this.bookSettings.getEnchantments(currentItem);
         boolean damage = Files.CONFIG.getConfiguration().node("Settings", "EnchantmentOptions", "Blast-Full-Durability").getBoolean(true);
 
-        if (!(this.blocks.containsKey(player) && this.blocks.get(player).containsKey(initialBlock))) return;
+        if (!(this.blocks.containsKey(uuid) && this.blocks.get(uuid).containsKey(initialBlock))) return;
+
         if (!EnchantUtils.isMassBlockBreakActive(player, CEnchantments.BLAST, enchantments)) return;
 
-        Set<Block> blockList = getBlocks(initialBlock.getLocation(), blocks.get(player).get(initialBlock), (this.bookSettings.getLevel(currentItem, CEnchantments.BLAST.getEnchantment()) - 1));
-        this.blocks.remove(player);
+        Set<Block> blockList = getBlocks(initialBlock.getLocation(), this.blocks.get(uuid).get(initialBlock),
+                (this.bookSettings.getLevel(currentItem, CEnchantments.BLAST.getEnchantment()) - 1));
+
+        this.blocks.remove(uuid);
 
         if (massBlockBreakCheck(player, blockList)) return;
         event.setCancelled(true);
 
         for (Block block : blockList) {
-            if (block.isEmpty() || !crazyManager.getBlastBlockList().contains(block.getType())) continue;
+            if (block.isEmpty() || !crazyManager.getBlastBlockList().contains(block.getType().getKey().getKey())) continue;
             if (Methods.playerBreakBlock(player, block, currentItem, crazyManager.isDropBlocksBlast())) continue;
             if (damage) Methods.removeDurability(currentItem, player);
         }
