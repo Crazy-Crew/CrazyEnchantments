@@ -10,22 +10,26 @@ import com.badbones69.crazyenchantments.paper.api.utils.EventUtils;
 import com.badbones69.crazyenchantments.paper.controllers.settings.EnchantmentBookSettings;
 import com.badbones69.crazyenchantments.paper.support.SupportUtils;
 import com.badbones69.crazyenchantments.paper.support.api.interfaces.CropSupport;
+import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
+import com.ryderbelserion.fusion.core.utils.StringUtils;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.Server;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-
+import org.bukkit.plugin.PluginManager;
+import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,6 +41,10 @@ public class HoeEnchantments implements Listener {
 
     private final CrazyEnchantments plugin = CrazyEnchantments.getPlugin();
 
+    private final Server server = this.plugin.getServer();
+
+    private final PluginManager pluginManager = this.server.getPluginManager();
+
     private final CrazyPlatform platform = this.plugin.getPlatform();
 
     private final EnchantmentBookSettings bookSettings = this.platform.getBookSettings();
@@ -45,70 +53,118 @@ public class HoeEnchantments implements Listener {
 
     private final CropSupport cropSupport = this.support.getCropSupport();
 
-    private final Map<UUID, Map<Block, BlockFace>> blocks = new HashMap<>();
-
-    private final Set<Material> harvesterCrops = Set.of(Material.WHEAT, Material.CARROTS, Material.BEETROOTS, Material.POTATOES, Material.NETHER_WART, Material.COCOA);
-
-    private final Set<Material> seedlings = Set.of(Material.WHEAT, Material.CARROTS, Material.BEETROOTS, Material.POTATOES, Material.NETHER_WART, Material.COCOA,
-            Material.MELON_STEM, Material.CRIMSON_STEM, Material.PUMPKIN_STEM, Material.WARPED_STEM);
+    private final Map<UUID, Map<BlockState, BlockFace>> blocks = new HashMap<>();
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
 
-        if (event.getHand() != EquipmentSlot.HAND) return;
+        final EquipmentSlot slot = event.getHand();
 
-        if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
-            ItemStack hoe = Methods.getItemInHand(player);
-            Block block = event.getClickedBlock();
-            if (block == null) return;
-            Map<CEnchantment, Integer> enchantments = this.bookSettings.getEnchantments(hoe);
+        if (slot != EquipmentSlot.HAND) {
+            return;
+        }
 
-            // Crop is not fully grown.
-            if (this.seedlings.contains(block.getType())
-                    && !this.cropSupport.isCropGrown(block.getState(false))
-                    && EnchantUtils.isEventActive(CEnchantments.GREENTHUMB, player, hoe, enchantments)) {
-                fullyGrowPlant(block);
-                if (player.getGameMode() != GameMode.CREATIVE) Methods.removeDurability(hoe, player);
-            }
+        final ItemStack itemStack = Methods.getItemInHand(player);
 
-            if (block.getType() == Material.GRASS_BLOCK || block.getType() == Material.DIRT || block.getType() == Material.SOUL_SAND || block.getType() == Material.FARMLAND) {
-                boolean hasGreenThumb = CEnchantments.GREENTHUMB.isActivated() && enchantments.containsKey(CEnchantments.GREENTHUMB.getEnchantment());
+        if (itemStack.isEmpty()) {
+            return;
+        }
 
-                if (EnchantUtils.isEventActive(CEnchantments.TILLER, player, hoe, enchantments)) {
-                    for (Block soil : getSoil(player, block)) {
+        final Block block = event.getClickedBlock();
 
-                        if (soil.getType() != Material.FARMLAND && soil.getType() != Material.SOUL_SAND) soil.setType(Material.FARMLAND);
+        if (block == null) {
+            return;
+        }
 
-                        if (soil.getType() != Material.SOUL_SAND) {
-                            for (Block water : getAreaBlocks(soil, 4)) {
-                                if (water.getType() == Material.WATER) {
-                                    this.cropSupport.hydrateCrop(soil.getState());
+        if (block.isEmpty()) {
+            return;
+        }
 
-                                    break;
-                                }
-                            }
-                        }
+        final Map<CEnchantment, Integer> enchantments = this.bookSettings.getEnchantments(itemStack);
 
-                        if (enchantments.containsKey(CEnchantments.PLANTER.getEnchantment())) plantSeedSuccess(soil, player, hasGreenThumb);
+        if (enchantments.isEmpty()) {
+            return;
+        }
 
-                        // Take durability from the hoe for each block set to a soil.
-                        if (player.getGameMode() != GameMode.CREATIVE) Methods.removeDurability(hoe, player);
+        switch (event.getAction()) {
+            case RIGHT_CLICK_BLOCK -> {
+                final CommentedConfigurationNode configuration = Files.crops.getConfiguration();
+
+                final List<String> seeds = StringUtils.getStringList(configuration.node("seeds"), List.of());
+
+                final Material material = block.getType();
+                final String asString = material.getKey().getKey();
+
+                final BlockState state = block.getState(false);
+
+                final boolean isActive = EnchantUtils.isEventActive(CEnchantments.GREENTHUMB, player, itemStack, enchantments);
+
+                if (seeds.contains(asString) && !this.cropSupport.isCropGrown(state) && isActive) {
+                    fullyGrowPlant(block);
+
+                    if (player.getGameMode() != GameMode.CREATIVE) {
+                        Methods.removeDurability(itemStack, player);
                     }
                 }
 
-                // Take durability from players not in Creative
-                // Checking else to make sure the item does have Tiller.
-                if (player.getGameMode() != GameMode.CREATIVE && CEnchantments.PLANTER.isActivated()
-                        && enchantments.containsKey(CEnchantments.PLANTER.getEnchantment())
-                        && !enchantments.containsKey(CEnchantments.TILLER.getEnchantment())
-                        && plantSeedSuccess(block, player, hasGreenThumb)) Methods.removeDurability(hoe, player);
+                if (material == Material.GRASS_BLOCK || material == Material.DIRT ||
+                        material == Material.SOUL_SAND || material == Material.FARMLAND) {
+                    if (EnchantUtils.isEventActive(CEnchantments.TILLER, player, itemStack, enchantments)) {
+                        for (final Block soil : getSoil(player, block)) {
+                            final Material type = soil.getType();
+
+                            if (type != Material.FARMLAND && type != Material.SOUL_SAND) {
+                                soil.setType(Material.FARMLAND);
+                            }
+
+                            if (type != Material.SOUL_SAND) {
+                                for (final Block water : getAreaBlocks(soil, 4)) {
+                                    final boolean isWater = water.getType() == Material.WATER;
+
+                                    if (isWater) {
+                                        this.cropSupport.hydrateCrop(soil.getState());
+
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (enchantments.containsKey(CEnchantments.PLANTER.getEnchantment())) {
+                                plantSeedSuccess(soil, player, isActive);
+                            }
+
+                            if (player.getGameMode() != GameMode.CREATIVE) {
+                                Methods.removeDurability(itemStack, player);
+                            }
+                        }
+                    }
+
+                    if (player.getGameMode() != GameMode.CREATIVE
+                            && CEnchantments.PLANTER.isActivated()
+                            && enchantments.containsKey(CEnchantments.PLANTER.getEnchantment())
+                            // make sure item doesn't have tiller.
+                            && !enchantments.containsKey(CEnchantments.TILLER.getEnchantment())
+                            && plantSeedSuccess(block, player, isActive)
+                    ) {
+                        Methods.removeDurability(itemStack, player);
+                    }
+                }
             }
-        } else if (event.getAction() == Action.LEFT_CLICK_BLOCK && CEnchantments.HARVESTER.isActivated()
-                && this.bookSettings.getEnchantments(Methods.getItemInHand(player)).containsKey(CEnchantments.HARVESTER.getEnchantment())) {
-            Map<Block, BlockFace> blockFace = new HashMap<>();
-            blockFace.put(event.getClickedBlock(), event.getBlockFace());
-            this.blocks.put(player.getUniqueId(), blockFace);
+
+            case LEFT_CLICK_BLOCK -> {
+                final CEnchantments harvester = CEnchantments.HARVESTER;
+
+                if (!enchantments.containsKey(harvester.getEnchantment())) {
+                    return;
+                }
+
+                if (!harvester.isActivated()) {
+                    return;
+                }
+
+                this.blocks.computeIfAbsent(player.getUniqueId(), _ -> new HashMap<>()).put(block.getState(false), event.getBlockFace());
+             }
         }
     }
 
@@ -116,26 +172,50 @@ public class HoeEnchantments implements Listener {
     public void onBlockBreak(BlockBreakEvent event) {
         if (!event.isDropItems()) return;
 
-        if (!event.isCancelled() && !EventUtils.isIgnoredEvent(event)) {
-            Player player = event.getPlayer();
-            Block plant = event.getBlock();
+        if (event.isCancelled()) return;
 
-            if (!this.harvesterCrops.contains(plant.getType())) return;
+        if (EventUtils.isIgnoredEvent(event)) return;
 
-            ItemStack hoe = Methods.getItemInHand(player);
-            Map<CEnchantment, Integer> enchantments = this.bookSettings.getEnchantments(hoe);
-            if (!this.blocks.containsKey(player.getUniqueId())) return;
+        final Player player = event.getPlayer();
+        final Block block = event.getBlock();
 
-            if (!EnchantUtils.isEventActive(CEnchantments.HARVESTER, player, hoe, enchantments)) return;
+        final CommentedConfigurationNode configuration = Files.crops.getConfiguration();
 
-            final BlockFace blockFace = this.blocks.get(player.getUniqueId()).get(plant);
+        final List<String> crops = StringUtils.getStringList(configuration.node("grown"), List.of());
 
-            this.blocks.remove(player.getUniqueId());
+        final String type = block.getType().getKey().getKey();
 
-            if (this.cropSupport.isCropGrown(plant.getState(false))) return;
-
-            getAreaCrops(plant, blockFace).forEach(block -> Methods.playerBreakBlock(player, block, hoe, true));
+        if (!crops.contains(type)) {
+            return;
         }
+
+        final ItemStack itemStack = Methods.getItemInHand(player);
+
+        if (itemStack.isEmpty()) {
+            return;
+        }
+
+        final Map<CEnchantment, Integer> enchantments = this.bookSettings.getEnchantments(itemStack);
+
+        if (enchantments.isEmpty()) {
+            return;
+        }
+
+        final UUID uuid = player.getUniqueId();
+
+        if (!this.blocks.containsKey(uuid)) {
+            return;
+        }
+
+        final BlockState blockState = block.getState(false);
+
+        if (this.cropSupport.isCropGrown(blockState)) {
+            return;
+        }
+
+        final BlockFace blockFace = this.blocks.remove(uuid).get(blockState);
+
+        getAreaCrops(block, blockFace, crops).forEach(index -> Methods.playerBreakBlock(player, index, itemStack, true));
     }
 
     private void fullyGrowPlant(Block block) {
@@ -211,11 +291,17 @@ public class HoeEnchantments implements Listener {
         return this.planterSeeds.get(item.getType());
     }
 
-    private List<Block> getAreaCrops(Block block, BlockFace blockFace) {
-        List<Block> blockList = new ArrayList<>();
+    private List<Block> getAreaCrops(final Block block, final BlockFace blockFace, final List<String> crops) {
+        final List<Block> blockList = new ArrayList<>();
 
-        for (Block crop : getAreaBlocks(block, blockFace, 1)) { // Radius of 1 is 3x3
-            if (this.harvesterCrops.contains(crop.getType()) && this.cropSupport.isCropGrown(block.getState(false))) {
+        final BlockState blockState = block.getState(false);
+
+        for (final Block crop : getAreaBlocks(block, blockFace, 1)) { // Radius of 1 is 3x3
+            if (!crops.contains(crop.getType().getKey().getKey())) {
+                continue;
+            }
+
+            if (!this.cropSupport.isCropGrown(blockState)) {
                 blockList.add(crop);
             }
         }
@@ -229,10 +315,11 @@ public class HoeEnchantments implements Listener {
         for (Block soil : getAreaBlocks(block, 1)) {
             if (soil.getType() == Material.GRASS_BLOCK || soil.getType() == Material.DIRT || soil.getType() == Material.SOUL_SAND || soil.getType() == Material.FARMLAND) {
 
-                BlockBreakEvent useEvent = new BlockBreakEvent(soil, player);
+                final BlockBreakEvent useEvent = new BlockBreakEvent(soil, player);
+
                 EventUtils.addIgnoredEvent(useEvent);
 
-                this.plugin.getServer().getPluginManager().callEvent(useEvent);
+                this.pluginManager.callEvent(useEvent);
 
                 if (!useEvent.isCancelled()) { // This stops players from breaking blocks that might be in protected areas.
                     soilBlocks.add(soil);
