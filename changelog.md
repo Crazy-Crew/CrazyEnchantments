@@ -11,6 +11,7 @@ If you have issues with the new database system. Submit a bug report!
   - This outputs from the option `Cooldown-Format` handled per gkit section in `GKitz.yml`, and defaults to `%day%d, %hour%h, %minute%m, %second%s`
   - You can find an example of how to update your existing files by going to the `examples` directory.
   - Existing configurations should still work, so only do this if you want the extra customization when using PlaceholderAPI while not having to update the `Lore` manually.
+- BlockList.yml has been moved to blocks/blast.yml (and should migrate on startup, and need no extra configuration.)
 
 **Fixes**
 - HellForged not repairing held items, or any item, while the player wore enchanted armor without Angel.
@@ -21,3 +22,4 @@ If you have issues with the new database system. Submit a bug report!
 - Messages from Messages.yml were not updating due to invalid paths provided.
 - Slot Crystal was not applying to the item.
 - Enchantment books when dust was applied would stack the lore.
+- Creating an inventory using a string instead of a component would lead to the title not being colored.
