@@ -630,8 +630,14 @@ public class CrazyManager {
         //todo() update permissions
         if (!this.maxEnchantmentCheck || player.hasPermission("crazyenchantments.bypass.limit")) return true;
 
-        return this.bookSettings.getEnchantmentAmount(item, this.checkVanillaLimit) <
-                Math.min(getPlayerBaseEnchantments(player) - getEnchantmentLimiter(item), getPlayerMaxEnchantments(player));
+        final int bookAmount = this.bookSettings.getEnchantmentAmount(item, this.checkVanillaLimit);
+        final int playerBaseAmount = getPlayerBaseEnchantments(player);
+                final int playerMaxAmount = getPlayerMaxEnchantments(player);
+        final int enchantLimiter = getEnchantmentLimiter(item);
+
+        final int playerAmount = Math.min(playerBaseAmount - enchantLimiter, playerMaxAmount);
+
+        return bookAmount < playerAmount;
     }
 
     /**

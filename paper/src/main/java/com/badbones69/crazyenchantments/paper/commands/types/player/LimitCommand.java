@@ -25,10 +25,11 @@ public class LimitCommand extends BaseEnchantCommand {
 
         int limit = this.crazyManager.getPlayerMaxEnchantments(player);
         int baseLimit = this.crazyManager.getPlayerBaseEnchantments(player);
-        int slotModifier = item.isEmpty() ? 0 : this.crazyManager.getEnchantmentLimiter(item);
-        int enchantAmount = item.isEmpty() ? 0 : this.bookSettings.getEnchantmentAmount(item, this.crazyManager.checkVanillaLimit());
+        boolean isEmpty = item.isEmpty();
+        int slotModifier = isEmpty ? 0 : this.crazyManager.getEnchantmentLimiter(item);
+        int enchantAmount = isEmpty ? 0 : this.bookSettings.getEnchantmentAmount(item, this.crazyManager.checkVanillaLimit());
 
-        int canAdd = Math.min(baseLimit - slotModifier, limit);
+        final int canAdd = Math.min(baseLimit - slotModifier, limit);
 
         placeholders.put("%limit%", String.valueOf(limit));
         placeholders.put("%baseLimit%", String.valueOf(baseLimit));
