@@ -21,7 +21,7 @@ public class DustCommand extends BaseEnchantCommand {
 
     @Command(value = "dust")
     @Permission(value = "crazyenchantments.dust", def = PermissionDefault.OP)
-    @Syntax("/crazyenchantments dust <destroy,failed,mystery,success> <amount> [player]")
+    @Syntax("/crazyenchantments dust <destroy,failed,mystery,success> <player> <percent>")
     public void execute(final CommandSender sender, @Suggestion("dust") final String name, @Suggestion("numbers") final int amount, final Player player, @Suggestion("numbers") final int percent) {
         final PlayerInventory inventory = player.getInventory();
 
