@@ -52,13 +52,13 @@ public class ToolEnchantments implements Listener {
 
         int potionTime = 5 * 20;
 
-        if (enchantments.containsKey(CEnchantments.HASTE.getEnchantment()) && EnchantUtils.isEventActive(CEnchantments.HASTE, player, item, enchantments)) {
+        if (EnchantUtils.isEventActive(CEnchantments.HASTE, player, item, enchantments)) {
             int power = enchantments.get(CEnchantments.HASTE.getEnchantment());
             player.removePotionEffect(PotionEffectType.HASTE);
             player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, potionTime, power - 1));
         }
 
-        if (enchantments.containsKey(CEnchantments.OXYGENATE.getEnchantment()) && EnchantUtils.isEventActive(CEnchantments.OXYGENATE, player, item, enchantments)) {
+        if (EnchantUtils.isEventActive(CEnchantments.OXYGENATE, player, item, enchantments)) {
             player.removePotionEffect(PotionEffectType.WATER_BREATHING);
             player.addPotionEffect(new PotionEffect(PotionEffectType.WATER_BREATHING, potionTime, 5));
         }

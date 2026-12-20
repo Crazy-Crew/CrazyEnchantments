@@ -61,6 +61,7 @@ public class AxeEnchantments implements Listener {
         ItemStack currentItem = Methods.getItemInHand(player);
 
         Map<CEnchantment, Integer> enchantments = this.bookSettings.getEnchantments(currentItem);
+
         if (!EnchantUtils.isMassBlockBreakActive(player, CEnchantments.TREEFELLER, enchantments)) return;
 
         Set<Block> blockList = getTree(event.getBlock(), 5 * enchantments.get(CEnchantments.TREEFELLER.getEnchantment()));

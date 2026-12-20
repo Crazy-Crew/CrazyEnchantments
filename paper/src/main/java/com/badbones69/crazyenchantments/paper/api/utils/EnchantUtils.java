@@ -72,7 +72,7 @@ public class EnchantUtils {
      * @return True if the enchant is active and can be used if the event is passed.
      */
     private static boolean isActive(final Player player, final CEnchantments enchant, final Map<CEnchantment, Integer> enchants, final double multiplier) {
-        if (enchants.containsKey(enchant.getEnchantment())) {
+        if (!enchants.containsKey(enchant.getEnchantment())) {
             return false;
         }
 
