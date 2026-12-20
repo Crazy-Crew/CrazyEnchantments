@@ -221,7 +221,9 @@ public class HoeEnchantments implements Listener {
     private void fullyGrowPlant(Block block) {
         this.cropSupport.growCrop(block.getState());
 
-        block.getLocation().getWorld().spawnParticle(Particle.HAPPY_VILLAGER, block.getLocation(), 20, .25F, .25F, .25F);
+        final Location location = block.getLocation();
+
+        location.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, location.toCenterLocation(), 20 ,.25F, .25F, .25F);
     }
 
     private boolean plantSeedSuccess(Block soil, Player player, boolean hasGreenThumb) {
