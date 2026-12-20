@@ -47,7 +47,7 @@ public class ScramblerListener implements Listener {
     private final Map<UUID, ScheduledTask> roll = new HashMap<>();
 
     public void openScrambler(Player player, ItemStack book) {
-        final Inventory inventory = this.server.createInventory(null, 27, this.items.getGuiName());
+        final Inventory inventory = this.server.createInventory(null, 27, this.fusion.asComponent(player, this.items.getGuiName()));
 
         this.items.setGlass(inventory);
 
