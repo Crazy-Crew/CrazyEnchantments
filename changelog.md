@@ -20,3 +20,4 @@ If you have issues with the new database system. Submit a bug report!
 - Issue where /ce spawn was not working properly at all.
 - Messages from Messages.yml were not updating due to invalid paths provided.
 - Slot Crystal was not applying to the item.
+- Enchantment books when dust was applied would stack the lore.

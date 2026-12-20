@@ -48,37 +48,45 @@ public class DustControlListener implements Listener {
 
     private final EnchantmentBookSettings bookSettings = this.platform.getBookSettings();
 
-    private void setBookLore(ItemStack item, int percent, String rate, CEnchantment enchantment, EnchantedBook data) {
+    private void setBookLore(Player player, ItemStack item, int percent, String rate, CEnchantment enchantment, EnchantedBook data) {
         if (rate.equalsIgnoreCase("Success")) {
             data.setSuccessChance(percent);
         } else {
             data.setDestroyChance(percent);
         }
 
-        final List<Component> lore = new ArrayList<>(Methods.getLore(item));
-
-        final List<String> description = enchantment.getInfoDescription();
+        final List<Component> lines = new ArrayList<>();
 
         final Map<String, String> placeholders = new HashMap<>();
 
-        placeholders.putIfAbsent("%success_rate%", String.valueOf(data.getSuccessChance()));
-        placeholders.putIfAbsent("%destroy_rate%", String.valueOf(data.getDestroyChance()));
+        final String success = String.valueOf(data.getSuccessChance());
+        final String failure = String.valueOf(data.getDestroyChance());
+
+        placeholders.put("%success_rate%", success);
+        placeholders.put("%destroy_rate%", failure);
+        placeholders.put("%description%", StringUtils.toString(enchantment.getInfoDescription()));
+
+        final List<String> info = enchantment.getInfoDescription();
 
         for (final String line : StringUtils.getStringList(Files.CONFIG.getConfiguration().node("Settings", "EnchantmentBookLore"))) {
             if (line.isEmpty()) {
+                lines.add(Component.text(line));
+
                 continue;
             }
 
-            if (line.toLowerCase().contains("%description%")) {
-                lore.addAll(description.stream().map(id -> this.fusion.asComponent(id, placeholders)).toList());
-            } else {
-                lore.add(this.fusion.asComponent(line, placeholders));
+            if (line.contains("%description%")) {
+                lines.addAll(info.stream().map(id -> this.fusion.asComponent(player, id, placeholders)).toList());
+
+                continue;
             }
+
+            lines.add(this.fusion.asComponent(player, line, placeholders));
         }
 
         item.editPersistentDataContainer(container -> container.set(DataKeys.stored_enchantments.getNamespacedKey(), PersistentDataType.STRING, Methods.getGson().toJson(data)));
 
-        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lore).build());
+        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLines(lines).build());
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -121,7 +129,7 @@ public class DustControlListener implements Listener {
         final String configName = dustData.getConfigName();
 
         if (configName.equalsIgnoreCase(Dust.SUCCESS_DUST.getConfigName())) {
-            int per = dustData.getChance();
+            int percent = dustData.getChance();
 
             if (Methods.hasArgument("%success_rate%", StringUtils.getStringList(config.node("Settings", "EnchantmentBookLore")))) {
                 int total = bookData.getSuccessChance();
@@ -134,14 +142,13 @@ public class DustControlListener implements Listener {
                     return;
                 }
 
-                per += total;
+                percent += total;
 
-                if (per < 0) per = 0;
-                if (per > 100) per = 100;
+                percent = Math.clamp(percent, 0, 100);
 
                 event.setCancelled(true);
 
-                setBookLore(book, per, "Success", enchantment, bookData);
+                setBookLore(player, book, percent, "Success", enchantment, bookData);
 
                 player.setItemOnCursor(Methods.removeItem(dust));
             }
@@ -150,10 +157,11 @@ public class DustControlListener implements Listener {
         }
 
         if (configName.equalsIgnoreCase(Dust.DESTROY_DUST.getConfigName())) {
-            int per = dustData.getChance();
+            int percent = dustData.getChance();
 
             if (Methods.hasArgument("%destroy_rate%", StringUtils.getStringList(config.node("Settings", "EnchantmentBookLore")))) {
                 int total = bookData.getDestroyChance();
+
                 if (total <= 0) return;
 
                 if (player.getGameMode() == GameMode.CREATIVE && dust.getAmount() > 1) {
@@ -162,14 +170,13 @@ public class DustControlListener implements Listener {
                     return;
                 }
 
-                per = total - per;
+                percent = total - percent;
 
-                if (per < 0) per = 0;
-                if (per > 100) per = 100;
+                percent = Math.clamp(percent, 0, 100);
 
                 event.setCancelled(true);
 
-                setBookLore(book, per, "Destroy", enchantment, bookData);
+                setBookLore(player, book, percent, "Destroy", enchantment, bookData);
 
                 player.setItemOnCursor(Methods.removeItem(dust));
             }

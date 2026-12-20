@@ -170,7 +170,7 @@ public class ScrollListener implements Listener {
     private ItemStack populate(final ItemStack item) {
         final CommentedConfigurationNode configuration = Files.CONFIG.getConfiguration();
 
-        final List<Component> currentLore = Methods.getLore(item);
+        final List<Component> lines = Methods.getLore(item);
 
         final PersistentDataContainerView container = item.getPersistentDataContainer();
 
@@ -222,9 +222,9 @@ public class ScrollListener implements Listener {
             return this.fusion.asComponent("%s %s".formatted(customName, level));
         }).toList();
 
-        final List<Component> strippedLore = stripLore(currentLore, list);
+        final List<Component> strippedLore = stripLore(lines, list);
 
-        final List<Component> protectionLore = getProtectionLore(currentLore, container);
+        final List<Component> protectionLore = getProtectionLore(lines, container);
 
         final List<Component> lore = new ArrayList<>();
 
