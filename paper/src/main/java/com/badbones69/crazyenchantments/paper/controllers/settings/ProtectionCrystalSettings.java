@@ -25,7 +25,7 @@ public class ProtectionCrystalSettings {
 
     private final Map<UUID, List<ItemStack>> crystalItems = new HashMap<>();
 
-    private final FusionPaper fusion = (FusionPaper) FusionProvider.api();
+    private final FusionPaper fusion = FusionProvider.api();
 
     private String protectionString;
     private ItemBuilder crystal;

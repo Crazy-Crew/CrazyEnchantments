@@ -472,11 +472,11 @@ public class CrazyManager {
         Map<PotionEffectType, Integer> effects = new HashMap<>();
         List<ItemStack> items = new ArrayList<>(Arrays.asList(player.getEquipment().getArmorContents()));
 
-        if (includedItem == null) includedItem = new ItemStack(Material.AIR);
+        if (includedItem == null) includedItem = ItemStack.empty();
 
-        if (excludedItem == null) excludedItem = new ItemStack(Material.AIR);
+        if (excludedItem == null) excludedItem = ItemStack.empty();
 
-        if (excludedItem.isSimilar(includedItem)) excludedItem = new ItemStack(Material.AIR);
+        if (excludedItem.isSimilar(includedItem)) excludedItem = ItemStack.empty();
 
         items.add(includedItem);
         Map<CEnchantments, HashMap<PotionEffectType, Integer>> armorEffects = getEnchantmentPotions();

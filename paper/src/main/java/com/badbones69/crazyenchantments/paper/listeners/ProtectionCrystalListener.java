@@ -6,7 +6,6 @@ import com.badbones69.crazyenchantments.paper.api.CrazyManager;
 import com.ryderbelserion.crazyenchantments.common.api.enums.messages.Messages;
 import com.ryderbelserion.crazyenchantments.common.api.enums.Files;
 import com.badbones69.crazyenchantments.paper.controllers.settings.ProtectionCrystalSettings;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -34,18 +33,17 @@ public class ProtectionCrystalListener implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
         final ItemStack crystalItem = event.getCursor();
+        final ItemStack currentItem = event.getCurrentItem();
 
-        final ItemStack item = event.getCurrentItem() != null ? event.getCurrentItem() : new ItemStack(Material.AIR);
-        
-        if (item.getType() == Material.AIR || crystalItem.getType() == Material.AIR) return;
+        if (currentItem == null || currentItem.isEmpty() || crystalItem.isEmpty()) return;
 
         if (!this.protectionCrystalSettings.isProtectionCrystal(crystalItem)) return;
 
-        if (this.protectionCrystalSettings.isProtectionCrystal(item)) return;
+        if (this.protectionCrystalSettings.isProtectionCrystal(currentItem)) return;
 
-        if (ProtectionCrystalSettings.isProtected(item.getPersistentDataContainer())) return;
+        if (ProtectionCrystalSettings.isProtected(currentItem.getPersistentDataContainer())) return;
 
-        if (item.getAmount() > 1 || crystalItem.getAmount() > 1) {
+        if (currentItem.getAmount() > 1 || crystalItem.getAmount() > 1) {
             Messages.need_to_unstack_item.sendMessage(player);
 
             return;
@@ -55,7 +53,7 @@ public class ProtectionCrystalListener implements Listener {
 
         player.setItemOnCursor(Methods.removeItem(crystalItem));
 
-        event.setCurrentItem(this.protectionCrystalSettings.addProtection(item));
+        event.setCurrentItem(this.protectionCrystalSettings.addProtection(currentItem));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

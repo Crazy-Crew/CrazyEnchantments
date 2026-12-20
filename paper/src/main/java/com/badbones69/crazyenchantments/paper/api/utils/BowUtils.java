@@ -158,8 +158,11 @@ public class BowUtils {
 
         for (double x = start.getX() - 1; x <= start.getX() + 1; x++) {
             for (double z = start.getZ() - 1; z <= start.getZ() + 1; z++) {
-                Location loc = new Location(start.getWorld(), x, start.getY(), z);
-                if (loc.getBlock().getType() == Material.AIR) newBlocks.add(loc.getBlock());
+                final Location loc = new Location(start.getWorld(), x, start.getY(), z);
+
+                final Block block = loc.getBlock();
+
+                if (block.isEmpty()) newBlocks.add(block);
             }
         }
 
