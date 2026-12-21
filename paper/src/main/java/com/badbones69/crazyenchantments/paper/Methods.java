@@ -104,6 +104,12 @@ public class Methods {
             if (index != null) {
                 component = index;
             }
+        } else if (itemStack.hasData(DataComponentTypes.CUSTOM_NAME)) {
+            final Component index = itemStack.getData(DataComponentTypes.CUSTOM_NAME);
+
+            if (index != null) {
+                component = index;
+            }
         }
 
         return component;
