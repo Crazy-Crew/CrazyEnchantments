@@ -80,7 +80,7 @@ public class EnchantUtils {
             return true;
         }
 
-        if (!player.hasPermission("crazyenchantments.%s.deny".formatted(enchant.getName()))) {
+        if (player.hasPermission("crazyenchantments.%s.deny".formatted(enchant.getName()))) {
             return false;
         }
 
