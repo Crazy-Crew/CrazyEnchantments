@@ -1,6 +1,7 @@
 package com.badbones69.crazyenchantments.paper.support.crops;
 
 import com.badbones69.crazyenchantments.paper.support.api.interfaces.CropSupport;
+import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.type.Farmland;
@@ -15,18 +16,17 @@ public final class VanillaCropSupport extends CropSupport {
     }
 
     @Override
-    public void hydrateCrop(final BlockState blockState) {
-        if (blockState.getBlockData() instanceof Farmland farmland) {
+    public void hydrateCrop(final Block block) {
+        if (block.getBlockData() instanceof Farmland farmland) {
             farmland.setMoisture(farmland.getMaximumMoisture());
 
-            blockState.setBlockData(farmland);
-            blockState.update();
+            block.setBlockData(farmland);
         }
     }
 
     @Override
-    public void growCrop(final BlockState blockState) {
-        if (blockState.getBlockData() instanceof Ageable age) {
+    public void growCrop(final Block block) {
+        if (block.getBlockData() instanceof Ageable age) {
             final int maximumAge = age.getMaximumAge();
 
             final int current = age.getAge();
@@ -34,8 +34,7 @@ public final class VanillaCropSupport extends CropSupport {
             if (current < maximumAge) {
                 age.setAge(maximumAge);
 
-                blockState.setBlockData(age);
-                blockState.update();
+                block.setBlockData(age);
             }
         }
     }
