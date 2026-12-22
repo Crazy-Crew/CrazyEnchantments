@@ -111,9 +111,7 @@ public class HoeEnchantments implements Listener {
                 if (seeds.contains(asString) && !this.cropSupport.isCropGrown(state) && isActive) {
                     fullyGrowPlant(block);
 
-                    if (gamemode != GameMode.CREATIVE) {
-                        Methods.removeDurability(itemStack, player);
-                    }
+                    player.damageItemStack(itemStack, 1); //todo() scale with greenthumb level?
                 }
 
                 if (!soil.contains(asString)) {
@@ -149,10 +147,6 @@ public class HoeEnchantments implements Listener {
                         if (enchantments.containsKey(CEnchantments.PLANTER.getEnchantment())) {
                             plantSeedSuccess(block, player, isActive);
                         }
-
-                        if (gamemode != GameMode.CREATIVE) {
-                            Methods.removeDurability(itemStack, player);
-                        }
                     }
                 }
 
@@ -163,7 +157,7 @@ public class HoeEnchantments implements Listener {
                         && !enchantments.containsKey(CEnchantments.TILLER.getEnchantment())
                         && plantSeedSuccess(block, player, isActive)
                 ) {
-                    Methods.removeDurability(itemStack, player);
+                    player.damageItemStack(itemStack, 1); //todo() scale with tiller level?
                 }
             }
 
@@ -320,26 +314,22 @@ public class HoeEnchantments implements Listener {
         return list;
     }
 
-    private List<Block> getSoil(Player player, Block block) {
-        List<Block> soilBlocks = new ArrayList<>();
+    private List<Block> getSoil(final Player player, final Block block) {
+        final List<Block> blocks = new ArrayList<>();
 
-        for (Block soil : getAreaBlocks(block, 1)) {
-            if (soil.getType() == Material.GRASS_BLOCK || soil.getType() == Material.DIRT || soil.getType() == Material.SOUL_SAND || soil.getType() == Material.FARMLAND) {
+        for (final Block index : getAreaBlocks(block, 1)) {
+            final String material = index.getType().getKey().getKey();
 
-                final BlockBreakEvent useEvent = new BlockBreakEvent(soil, player);
+            if (!soil.contains(material)) {
+                continue;
+            }
 
-                EventUtils.addIgnoredEvent(useEvent);
-
-                this.pluginManager.callEvent(useEvent);
-
-                if (!useEvent.isCancelled()) { // This stops players from breaking blocks that might be in protected areas.
-                    soilBlocks.add(soil);
-                    EventUtils.removeIgnoredEvent(useEvent);
-                }
+            if (player.breakBlock(index)) {
+                blocks.add(index);
             }
         }
 
-        return soilBlocks;
+        return blocks;
     }
 
     private Set<Block> getAreaBlocks(final Block block, final int radius) {
