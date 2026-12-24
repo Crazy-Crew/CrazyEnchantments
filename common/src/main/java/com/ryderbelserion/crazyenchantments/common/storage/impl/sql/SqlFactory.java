@@ -189,8 +189,6 @@ public abstract class SqlFactory extends ConnectionFactory {
                connection.setAutoCommit(false);
 
                try (final Statement statement = connection.createStatement()) {
-                   statement.executeBatch();
-
                    statement.addBatch(this.create_kits_table);
 
                    statement.addBatch(index("idx_kit_name", "gkitz", "kit_name"));
